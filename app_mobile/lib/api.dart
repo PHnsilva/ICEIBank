@@ -41,6 +41,7 @@ class IceiBankApi {
     String caminho, {
     Json? corpo,
     bool publico = false,
+    Duration timeout = const Duration(seconds: 3),
   }) async {
     final uri = Uri(
       scheme: 'http',
@@ -57,7 +58,7 @@ class IceiBankApi {
       final pedido = corpo == null
           ? _client.get(uri, headers: headers)
           : _client.post(uri, headers: headers, body: jsonEncode(corpo));
-      resposta = await pedido.timeout(const Duration(seconds: 3));
+      resposta = await pedido.timeout(timeout);
     } on Exception catch (erro) {
       if (erro is! TimeoutException && erro is! http.ClientException) rethrow;
       final aviso = corpo != null && !publico
@@ -81,7 +82,9 @@ class IceiBankApi {
     if (resposta.statusCode < 200 || resposta.statusCode >= 300) {
       final detail = dados is Json ? dados['detail'] : null;
       throw ApiException(
-        detail is String ? detail : 'Erro HTTP ${resposta.statusCode}.',
+        detail is String
+            ? '$detail${dados is Json && dados['txId'] != null ? ' Transação ${dados['txId']}.' : ''}'
+            : 'Erro HTTP ${resposta.statusCode}.',
         status: resposta.statusCode,
         dados: dados is Json ? dados : null,
       );
@@ -143,6 +146,7 @@ class IceiBankApi {
   Future<Json> transferir(int origem, int destino, String valor) => _enviar(
     origem % 3,
     '/transferencias',
+    timeout: const Duration(seconds: 20),
     corpo: {'idOrigem': origem, 'idDestino': destino, 'valor': valor},
   );
 }
