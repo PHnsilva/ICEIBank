@@ -15,7 +15,7 @@ async def preparar(dados: Preparar, request: Request):
 
 @router.post("/decidir")
 async def decidir(dados: Decidir, request: Request):
-    return await request.app.state.participante.decidir(dados.tx_id, dados.decisao, dados.vetor_envio)
+    return await request.app.state.participante.decidir(dados.tx_id, dados.decisao, dados.vetor_envio, coordenador=dados.coordenador)
 
 
 @router.get("/status/{tx_id}")

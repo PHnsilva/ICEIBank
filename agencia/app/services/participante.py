@@ -61,7 +61,7 @@ class Participante:
             "motivo": participacao["motivo"], "vetorEnvio": self.estado.relogio.ao_enviar(),
         }
 
-    async def decidir(self, tx_id, decisao, vetor=None, consulta=False):
+    async def decidir(self, tx_id, decisao, vetor=None, consulta=False, coordenador=None):
         estado = self.estado
         async with estado.lock:
             if vetor is not None:
@@ -70,6 +70,8 @@ class Participante:
             if anterior and anterior != decisao:
                 raise HTTPException(409, "Uma decisão durável não pode ser invertida.")
             minhas = [p for p in estado.participacoes.values() if p["txId"] == tx_id]
+            if coordenador is not None and any(p["coordenador"] != coordenador for p in minhas):
+                raise HTTPException(409, "A decisão deve vir da coordenadora original.")
             if decisao == "COMMIT" and (not minhas or any(p["estado"] == "ABORTADO" for p in minhas)):
                 raise HTTPException(409, "COMMIT exige participação preparada com voto SIM.")
             falhar(estado, "participante-antes-de-aplicar")
@@ -107,7 +109,7 @@ class Participante:
             try:
                 resultado = await self.cliente.enviar(coordenador, f"/2pc/status/{tx_id}")
                 if resultado["decisao"] in ("COMMIT", "ABORT"):
-                    await self.decidir(tx_id, resultado["decisao"], consulta=True)
+                    await self.decidir(tx_id, resultado["decisao"], consulta=True, coordenador=coordenador)
                     self.avisou_bloqueio.discard(tx_id)
             except (httpx.HTTPError, ValueError, KeyError):
                 if tx_id not in self.avisou_bloqueio:

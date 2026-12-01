@@ -18,6 +18,8 @@ def invariante(cluster, total):
 
 
 def executar(pasta, observador=None):
+    if pasta.exists() and any(pasta.iterdir()):
+        raise ValueError("Escolha uma pasta nova para não alterar um ensaio anterior.")
     resultados = []
     mostrar = observador or (lambda *_: None)
     with ClusterSprint4(pasta) as c:

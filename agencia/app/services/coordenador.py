@@ -1,6 +1,5 @@
 """Coordenador 2PC, recuperação por aborto presumido e reentrega."""
 import asyncio
-from copy import deepcopy
 
 import httpx
 from fastapi import HTTPException
@@ -64,6 +63,7 @@ class Coordenador:
                 try:
                     resposta = await self.cliente.enviar(participante["agencia"], "/2pc/decidir", {
                         "txId": coord["txId"], "decisao": coord["decisao"],
+                        "coordenador": self.estado.agencia_id,
                         "vetorEnvio": self.estado.relogio.ao_enviar(),
                     }, timeout=self.timeout)
                     if resposta.get("ok") is not True:

@@ -117,6 +117,28 @@ def test_falha_na_gravacao_restaura_estado_confirmado(tmp_path, monkeypatch):
         with pytest.raises(OSError):
             c.post("/contas/0/depositar", json={"valor": "1.00"})
         assert c.get("/contas/0").json()["saldo"] == "100.00"
+        assert c.get("/contas/0/historico").json()["total"] == 1
+
+
+def test_nova_lider_nao_aborta_promessa_da_coordenadora_original(tmp_path):
+    with cliente(tmp_path) as c:
+        criar(c, 0)
+        headers = {"x-token-interno": c.app.state.token_interno}
+        assert c.post("/2pc/preparar", headers=headers, json={
+            "txId": "lider-antiga", "coordenador": 2,
+            "operacao": {"tipo": "DEBITO", "idConta": 0, "valor": "10.00"},
+        }).json()["voto"] == "SIM"
+        r = c.post("/2pc/decidir", headers=headers, json={
+            "txId": "lider-antiga", "decisao": "ABORT", "coordenador": 1,
+        })
+        assert r.status_code == 409
+        assert c.get("/contas/0").json()["reservado"] == "10.00"
+        assert c.post("/2pc/decidir", headers=headers, json={
+            "txId": "lider-antiga", "decisao": "COMMIT", "coordenador": 2,
+        }).status_code == 200
+        assert c.get("/contas/0").json()["saldo"] == "90.00"
+        assert c.get("/contas/0").json()["reservado"] == "0.00"
+
 
 def test_consumidor_combina_vetor_e_credita(tmp_path):
     with cliente(tmp_path, 1) as c:
@@ -146,5 +168,3 @@ def test_mensagem_invalida_nao_credita(tmp_path, alteracoes):
         assert c.portal.call(processar_credito, c.app.state.estado_agencia, {**corpo, **alteracoes}) is False
         assert c.get("/contas/1").json()["saldo"] == "100.00"
         assert c.app.state.estado_agencia.relogio.valor == [0, 2, 0]
-
-

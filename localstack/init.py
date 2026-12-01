@@ -75,6 +75,7 @@ def main():
                 }})
         except lamb.exceptions.ResourceConflictException:
             lamb.update_function_code(FunctionName=nome, ZipFile=pacote)
+            lamb.get_waiter("function_updated_v2").wait(FunctionName=nome)
         lamb.get_waiter("function_active_v2").wait(FunctionName=nome)
     mapeamentos = lamb.list_event_source_mappings(FunctionName="gerar-comprovante",
                                                   EventSourceArn=arn_fila)["EventSourceMappings"]

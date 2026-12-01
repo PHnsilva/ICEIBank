@@ -58,8 +58,8 @@ def _movimentar(
         if operacao_id is not None:
             detalhes["operacaoId"] = str(operacao_id)
     timestamp = estado.relogio.evento_local()
-    estado.registro.registrar("SINCRONIZACAO_OFFLINE" if offline else tipo, timestamp, detalhes)
     conta.saldo = saldo
+    return "SINCRONIZACAO_OFFLINE" if offline else tipo, timestamp, detalhes
 
 
 def _detalhes_conta(conta: Conta) -> dict[str, int | str]:
@@ -139,8 +139,9 @@ async def depositar(
     estado = _estado(request)
     async with estado.lock:
         conta = _buscar_conta(estado, id_conta)
-        _movimentar(estado, conta, "DEPOSITO", operacao.valor)
+        evento = _movimentar(estado, conta, "DEPOSITO", operacao.valor)
         estado.salvar()
+        estado.registro.registrar(*evento)
         return _conta_saida(conta)
 
 
@@ -154,8 +155,9 @@ async def sacar(
     estado = _estado(request)
     async with estado.lock:
         conta = _buscar_conta(estado, id_conta)
-        _movimentar(estado, conta, "SAQUE", operacao.valor)
+        evento = _movimentar(estado, conta, "SAQUE", operacao.valor)
         estado.salvar()
+        estado.registro.registrar(*evento)
         return _conta_saida(conta)
 
 
@@ -189,9 +191,10 @@ async def sincronizar(
                 "contaAtual": snapshot.model_dump(mode="json", by_alias=True),
             })
 
-        _movimentar(estado, conta, operacao.tipo, operacao.valor, operacao_id=operacao.operacao_id, offline=True)
+        evento = _movimentar(estado, conta, operacao.tipo, operacao.valor, operacao_id=operacao.operacao_id, offline=True)
         resultado = _snapshot(estado, conta)
         if chave is not None:
             estado.sincronizacoes[chave] = operacao, resultado
         estado.salvar()
+        estado.registro.registrar(*evento)
         return resultado

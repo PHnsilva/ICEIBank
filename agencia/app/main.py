@@ -84,7 +84,7 @@ def criar_aplicacao(
     app = FastAPI(
         title=f"ICEIBank — Agência {agencia_id}",
         version="0.4.0",
-        description="Sistema bancário distribuído acadêmico — Sprint 3.",
+        description="Sistema bancário distribuído acadêmico — Sprint 4.",
         lifespan=lifespan,
     )
     app.state.auth = ConfiguracaoAuth.do_ambiente()

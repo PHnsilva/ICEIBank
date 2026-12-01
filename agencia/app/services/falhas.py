@@ -1,6 +1,5 @@
 """Pontos de queda que disparam uma vez por volume e configuração."""
 import os
-from pathlib import Path
 
 from .armazenamento import gravar_atomico
 

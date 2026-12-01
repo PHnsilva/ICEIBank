@@ -6,7 +6,7 @@ import os
 
 import httpx
 
-from ..auth import ConfiguracaoAuth, token_agencia
+from ..auth import ConfiguracaoAuth
 from ..config import NUMERO_AGENCIAS, url_interna
 from ..estado_agencia import EstadoAgencia
 

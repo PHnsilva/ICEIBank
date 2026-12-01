@@ -24,6 +24,7 @@ class Preparar(EsquemaBase):
 class Decidir(EsquemaBase):
     tx_id: IdTransacao = Field(alias="txId")
     decisao: Literal["COMMIT", "ABORT"]
+    coordenador: IdAgencia | None = None
     vetor_envio: Vetor | None = Field(default=None, alias="vetorEnvio")
 
 
