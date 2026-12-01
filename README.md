@@ -5,9 +5,13 @@ três agências e cliente **Flutter**. Este guia explica como instalar, executar
 apresentar cada sprint separadamente no Linux. Os comandos Bash abaixo são para
 Debian/Ubuntu; a seção final traz as diferenças para Windows/PowerShell.
 
+O Sprint 4 desta branch acrescenta persistência, 2PC e comprovantes serverless.
+Use o [guia do Sprint 4](docs/Sprint4.md) para executar a versão atual. As seções
+das sprints anteriores descrevem seus respectivos comportamentos históricos.
+
 ## Vídeos para apresentação
 
-Os quatro vídeos abaixo estão em **0,5×**, com o fluxo da aplicação, código ao lado e legendas:
+Os vídeos abaixo estão em **0,5×**, com o fluxo da aplicação, código ao lado e legendas:
 
 | Vídeo | Duração |
 | --- | --- |
@@ -15,6 +19,7 @@ Os quatro vídeos abaixo estão em **0,5×**, com o fluxo da aplicação, códig
 | [Sprint 1](videos/ICEIBank-sprint-1-0.5x.mp4) | 3min44s |
 | [Sprint 2](videos/ICEIBank-sprint-2-0.5x.mp4) | 2min06s |
 | [Sprint 3](videos/ICEIBank-sprint-3-0.5x.mp4) | 4min51s |
+| [Sprint 4 — ensaio nativo](videos/ICEIBank-sprint-4-nativo-0.5x.mp4) | 2min48s |
 
 Baixe o MP4 para reproduzir no computador. Pausa, avanço, retorno e ajuste de velocidade dependem do reprodutor. Os arquivos já têm a velocidade reduzida: **1× no reprodutor corresponde a 0,5× da gravação; 2× recupera o ritmo original**. O cliente mobile mostrado é Flutter Web em tela de celular.
 
@@ -31,8 +36,8 @@ viewport de celular, fila offline e conflito de sincronização.
 | --- | --- | --- | --- |
 | 1 | REST/MVC, particionamento, Lamport, JWT, frontend e histórico | Operações bancárias, transferência HTTP, falha remota e linha do tempo Lamport | Commit `21cfea62f23c6035d418556eb10fc3a6cde4bb25` |
 | 2 | RabbitMQ, relógio vetorial e DLQ | Crédito assíncrono, destino desligado, concorrência/causalidade e mensagens rejeitadas | Commit `0d03c61cd96c17722eba6111cd0be8eca52ce938` |
-| 3 | Bully, cliente Flutter, cache e fila offline | Eleição, falha/retorno da líder, sincronização e conflito HTTP 409 | `main` atual |
-| 4 | Containers e transações distribuídas, conforme visão do roteiro | Ainda não implementada; não há demonstração de 2PC/Saga neste repositório | — |
+| 3 | Bully, cliente Flutter, cache e fila offline | Eleição, falha/retorno da líder, sincronização e conflito HTTP 409 | Snapshot `3e176b6`, em `.local/sprints/3` |
+| 4 | Persistência, 2PC, Docker e Lambdas de comprovante | Protocolo e falhas validados em processos locais; Docker e LocalStack aguardam ambiente | Branch sprint4/desenvolvimento |
 
 A branch principal se chama **`main`**, não `master`. As sprints evoluem o mesmo
 sistema. A versão atual **não demonstra a transferência REST nem o Lamport da
@@ -719,7 +724,7 @@ cobrem lógica do cliente. Eles não substituem o ensaio visual do app em Androi
 | `POST /transferencias` | Transferir (`idOrigem`, `idDestino`, `valor`) |
 | `GET /contas/{id}/historico?offset=0&limite=50` | Histórico autenticado; limite 1–100 |
 | `GET /bully/lider` | Líder percebida, público na Sprint 3 |
-| `POST /bully/eleicao` / `/bully/coordenador` | Mensagens entre agências, JWT interno |
+| `POST /bully/eleicao` / `/bully/coordenador` | Mensagens entre agências, token interno no Sprint 4 |
 | `POST /contas/{id}/sincronizar` | Operação offline, validação do vetor e 409 na Sprint 3 |
 
 Dinheiro usa `Decimal` e respostas com duas casas. JWT assina, não criptografa;
@@ -728,7 +733,7 @@ são públicos; operações bancárias exigem Bearer JWT. Chaves de operador e d
 agências são distintas; o crédito AMQP confia nas credenciais/permissões do broker,
 não em JWT HTTP. Em AMQPS a validação TLS permanece habilitada.
 
-Transferência local restaura o débito se o destino local não existe. Transferência
+Nas versões históricas anteriores ao Sprint 4, a transferência local restaura o débito se o destino local não existe. Transferência
 remota nas sprints 2/3 apenas confirma publicação. Falha de publicação retorna
 **502 com débito mantido**, e o resultado pode ser incerto. Não há Saga/2PC,
 persistência das contas nem idempotência geral de transferências remotas.
@@ -813,6 +818,7 @@ ou o frontend para as mesmas entradas e resultados descritos.
 - [Roteiro original da Sprint 2](docs/Roteiro_Projeto_Sprint2_ICEIBank.md)
 - [Checklist Sprint 1](CHECKLIST_SPRINT1.md) e [Checklist Sprint 2](CHECKLIST_SPRINT2.md)
 - [Guia Sprint 3](docs/Sprint3.md) e [guia Android](app_mobile/README.md)
+- [Guia Sprint 4](docs/Sprint4.md) e [evidências do Sprint 4](evidencias/sprint4/README.md)
 - [Respostas, justificativas e uso de IA](RESPOSTAS.md)
 - [Evidências Sprint 1](evidencias/sprint1/README.md), [Sprint 2](evidencias/sprint2/README.md) e [Sprint 3](evidencias/sprint3/README.md)
 

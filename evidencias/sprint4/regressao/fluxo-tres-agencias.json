@@ -1,0 +1,261 @@
+{
+  "verificadoEmUTC": "2026-12-01T14:32:32.148704+00:00",
+  "ciclo": "0 -> 1 -> 2 -> 0",
+  "saldoTotalFinal": "415.00",
+  "contas": [
+    {
+      "idConta": 3570,
+      "saldoAtual": "85.00",
+      "eventos": [
+        {
+          "agencia": "agencia-0",
+          "tipo": "CRIAR_CONTA",
+          "timestampVetorial": [
+            11,
+            4,
+            3
+          ],
+          "horaParede": "2026-12-01T14:32:24.924841Z",
+          "detalhes": {
+            "idConta": 3570,
+            "nomeAluno": "Aluno 3570",
+            "saldo": "100.00"
+          }
+        },
+        {
+          "agencia": "agencia-0",
+          "tipo": "DEPOSITO",
+          "timestampVetorial": [
+            13,
+            4,
+            3
+          ],
+          "horaParede": "2026-12-01T14:32:29.856437Z",
+          "detalhes": {
+            "idConta": 3570,
+            "valor": "25.00",
+            "saldo": "125.00"
+          }
+        },
+        {
+          "agencia": "agencia-0",
+          "tipo": "SAQUE",
+          "timestampVetorial": [
+            14,
+            4,
+            3
+          ],
+          "horaParede": "2026-12-01T14:32:30.044887Z",
+          "detalhes": {
+            "idConta": 3570,
+            "valor": "10.00",
+            "saldo": "115.00"
+          }
+        },
+        {
+          "agencia": "agencia-0",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            23,
+            4,
+            13
+          ],
+          "horaParede": "2026-12-01T14:32:30.272041Z",
+          "detalhes": {
+            "txId": "42118f3a-db5c-4f23-8ffd-d2ae6751390e",
+            "idConta": 3570,
+            "tipo": "DEBITO",
+            "valor": "15.00"
+          }
+        },
+        {
+          "agencia": "agencia-0",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            31,
+            11,
+            24
+          ],
+          "horaParede": "2026-12-01T14:32:30.513066Z",
+          "detalhes": {
+            "txId": "54628c57-0ba2-49c5-accf-add40af8cbf1",
+            "idConta": 3570,
+            "tipo": "DEBITO",
+            "valor": "20.00"
+          }
+        },
+        {
+          "agencia": "agencia-0",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            37,
+            20,
+            60
+          ],
+          "horaParede": "2026-12-01T14:32:32.056484Z",
+          "detalhes": {
+            "txId": "44b31284-3fe5-4a6d-ba58-84d397905e07",
+            "idConta": 3570,
+            "tipo": "CREDITO",
+            "valor": "5.00"
+          }
+        }
+      ],
+      "total": 6,
+      "offset": 0,
+      "limite": 50
+    },
+    {
+      "idConta": 3571,
+      "saldoAtual": "110.00",
+      "eventos": [
+        {
+          "agencia": "agencia-1",
+          "tipo": "CRIAR_CONTA",
+          "timestampVetorial": [
+            0,
+            8,
+            4
+          ],
+          "horaParede": "2026-12-01T14:32:26.982940Z",
+          "detalhes": {
+            "idConta": 3571,
+            "nomeAluno": "Aluno 3571",
+            "saldo": "100.00"
+          }
+        },
+        {
+          "agencia": "agencia-1",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            32,
+            13,
+            26
+          ],
+          "horaParede": "2026-12-01T14:32:30.526106Z",
+          "detalhes": {
+            "txId": "54628c57-0ba2-49c5-accf-add40af8cbf1",
+            "idConta": 3571,
+            "tipo": "CREDITO",
+            "valor": "20.00"
+          }
+        },
+        {
+          "agencia": "agencia-1",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            32,
+            19,
+            38
+          ],
+          "horaParede": "2026-12-01T14:32:31.452856Z",
+          "detalhes": {
+            "txId": "c0d98317-ece2-4ce2-85a8-7b224b641092",
+            "idConta": 3571,
+            "tipo": "DEBITO",
+            "valor": "10.00"
+          }
+        }
+      ],
+      "total": 3,
+      "offset": 0,
+      "limite": 50
+    },
+    {
+      "idConta": 3572,
+      "saldoAtual": "105.00",
+      "eventos": [
+        {
+          "agencia": "agencia-2",
+          "tipo": "CRIAR_CONTA",
+          "timestampVetorial": [
+            0,
+            0,
+            6
+          ],
+          "horaParede": "2026-12-01T14:32:29.053916Z",
+          "detalhes": {
+            "idConta": 3572,
+            "nomeAluno": "Aluno 3572",
+            "saldo": "100.00"
+          }
+        },
+        {
+          "agencia": "agencia-2",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            32,
+            20,
+            42
+          ],
+          "horaParede": "2026-12-01T14:32:31.463640Z",
+          "detalhes": {
+            "txId": "c0d98317-ece2-4ce2-85a8-7b224b641092",
+            "idConta": 3572,
+            "tipo": "CREDITO",
+            "valor": "10.00"
+          }
+        },
+        {
+          "agencia": "agencia-2",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            35,
+            20,
+            57
+          ],
+          "horaParede": "2026-12-01T14:32:32.045961Z",
+          "detalhes": {
+            "txId": "44b31284-3fe5-4a6d-ba58-84d397905e07",
+            "idConta": 3572,
+            "tipo": "DEBITO",
+            "valor": "5.00"
+          }
+        }
+      ],
+      "total": 3,
+      "offset": 0,
+      "limite": 50
+    },
+    {
+      "idConta": 3573,
+      "saldoAtual": "115.00",
+      "eventos": [
+        {
+          "agencia": "agencia-0",
+          "tipo": "CRIAR_CONTA",
+          "timestampVetorial": [
+            12,
+            4,
+            3
+          ],
+          "horaParede": "2026-12-01T14:32:29.060480Z",
+          "detalhes": {
+            "idConta": 3573,
+            "nomeAluno": "Aluno 3573",
+            "saldo": "100.00"
+          }
+        },
+        {
+          "agencia": "agencia-0",
+          "tipo": "2PC_COMMIT_APLICADO",
+          "timestampVetorial": [
+            22,
+            4,
+            13
+          ],
+          "horaParede": "2026-12-01T14:32:30.272041Z",
+          "detalhes": {
+            "txId": "42118f3a-db5c-4f23-8ffd-d2ae6751390e",
+            "idConta": 3573,
+            "tipo": "CREDITO",
+            "valor": "15.00"
+          }
+        }
+      ],
+      "total": 2,
+      "offset": 0,
+      "limite": 50
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+Get-Date
+01/12/2026 11:20:19
+{
+  "resultado": {
+    "idOrigem": 0,
+    "idDestino": 1,
+    "valor": "10.00",
+    "txId": "cenario-1",
+    "coordenador": 2,
+    "resultado": "ABORT",
+    "estado": "DECIDIDA",
+    "status": "abortada",
+    "pendentesDeConfirmacao": [
+      1
+    ],
+    "motivos": [
+      "Agência não respondeu a tempo ou enviou resposta inválida."
+    ],
+    "mensagem": "Transferência abortada.",
+    "saldoOrigem": "90.00",
+    "detail": "Agência não respondeu a tempo ou enviou resposta inválida."
+  },
+  "aposRetorno": {
+    "0": {
+      "id": 0,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "90.00",
+      "reservado": "0.00",
+      "disponivel": "90.00",
+      "vetorAtual": [
+        30,
+        24,
+        47
+      ],
+      "versaoAgencia": "bf870fbf-723b-4c68-a48a-dc7ca6a5a0db"
+    },
+    "1": {
+      "id": 1,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "110.00",
+      "reservado": "0.00",
+      "disponivel": "110.00",
+      "vetorAtual": [
+        29,
+        27,
+        49
+      ],
+      "versaoAgencia": "03fda770-7995-4543-9d18-0fba1c63f546"
+    },
+    "2": {
+      "id": 2,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        29,
+        27,
+        51
+      ],
+      "versaoAgencia": "e4cd0207-7928-4720-a8ed-4e0fbf33b7ea"
+    },
+    "3": {
+      "id": 3,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        30,
+        24,
+        47
+      ],
+      "versaoAgencia": "bf870fbf-723b-4c68-a48a-dc7ca6a5a0db"
+    }
+  }
+}

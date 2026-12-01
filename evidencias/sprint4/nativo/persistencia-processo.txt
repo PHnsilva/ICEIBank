@@ -1,0 +1,56 @@
+Get-Date
+01/12/2026 11:19:54
+{
+  "0": {
+    "id": 0,
+    "nomeAluno": "Conta de demonstração",
+    "saldo": "90.00",
+    "reservado": "0.00",
+    "disponivel": "90.00",
+    "vetorAtual": [
+      18,
+      16,
+      23
+    ],
+    "versaoAgencia": "bf870fbf-723b-4c68-a48a-dc7ca6a5a0db"
+  },
+  "1": {
+    "id": 1,
+    "nomeAluno": "Conta de demonstração",
+    "saldo": "110.00",
+    "reservado": "0.00",
+    "disponivel": "110.00",
+    "vetorAtual": [
+      16,
+      18,
+      24
+    ],
+    "versaoAgencia": "3f55f073-210b-433e-b1f8-ea2054c84144"
+  },
+  "2": {
+    "id": 2,
+    "nomeAluno": "Conta de demonstração",
+    "saldo": "100.00",
+    "reservado": "0.00",
+    "disponivel": "100.00",
+    "vetorAtual": [
+      16,
+      16,
+      24
+    ],
+    "versaoAgencia": "e4cd0207-7928-4720-a8ed-4e0fbf33b7ea"
+  },
+  "3": {
+    "id": 3,
+    "nomeAluno": "Conta de demonstração",
+    "saldo": "100.00",
+    "reservado": "0.00",
+    "disponivel": "100.00",
+    "vetorAtual": [
+      18,
+      16,
+      23
+    ],
+    "versaoAgencia": "bf870fbf-723b-4c68-a48a-dc7ca6a5a0db"
+  }
+}

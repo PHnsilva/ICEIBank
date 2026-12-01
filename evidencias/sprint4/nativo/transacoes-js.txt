@@ -1,0 +1,40 @@
+Get-Date
+01/12/2026 11:21:20
+
+=== Agência 0 ===
+[participante] commit DEBITO conta=0 valor=10.00 estado=COMMITADO
+[participante] insuficiente DEBITO conta=0 valor=999.00 estado=ABORTADO
+[participante] cenario-1 DEBITO conta=0 valor=10.00 estado=ABORTADO
+[participante] cenario-2 DEBITO conta=0 valor=10.00 estado=ABORTADO
+[participante] cenario-3 DEBITO conta=0 valor=10.00 estado=ABORTADO
+[participante] cenario-4 DEBITO conta=0 valor=10.00 estado=COMMITADO
+[participante] cenario-5 DEBITO conta=0 valor=50.00 estado=ABORTADO
+[participante] antes-de-aplicar DEBITO conta=0 valor=10.00 estado=COMMITADO
+[participante] concorrente-a DEBITO conta=0 valor=60.00 estado=COMMITADO
+[participante] concorrente-b DEBITO conta=0 valor=60.00 estado=ABORTADO
+[participante] nuvem-indisponivel DEBITO conta=0 valor=1.00 estado=COMMITADO
+
+=== Agência 1 ===
+[participante] commit CREDITO conta=1 valor=10.00 estado=COMMITADO
+[participante] insuficiente CREDITO conta=1 valor=999.00 estado=ABORTADO
+[participante] cenario-2 CREDITO conta=1 valor=10.00 estado=ABORTADO
+[participante] cenario-3 CREDITO conta=1 valor=10.00 estado=ABORTADO
+[participante] cenario-4 CREDITO conta=1 valor=10.00 estado=COMMITADO
+[participante] cenario-5 CREDITO conta=1 valor=50.00 estado=ABORTADO
+[participante] antes-de-aplicar CREDITO conta=1 valor=10.00 estado=COMMITADO
+[participante] concorrente-a CREDITO conta=1 valor=60.00 estado=COMMITADO
+[participante] concorrente-b CREDITO conta=1 valor=60.00 estado=ABORTADO
+[participante] nuvem-indisponivel CREDITO conta=1 valor=1.00 estado=COMMITADO
+
+=== Agência 2 ===
+[coordenador] commit estado=CONCLUIDA decisao=COMMIT
+[coordenador] insuficiente estado=CONCLUIDA decisao=ABORT
+[coordenador] cenario-1 estado=CONCLUIDA decisao=ABORT
+[coordenador] cenario-2 estado=CONCLUIDA decisao=ABORT
+[coordenador] cenario-3 estado=CONCLUIDA decisao=ABORT
+[coordenador] cenario-4 estado=CONCLUIDA decisao=COMMIT
+[coordenador] cenario-5 estado=CONCLUIDA decisao=ABORT
+[coordenador] antes-de-aplicar estado=CONCLUIDA decisao=COMMIT
+[coordenador] concorrente-a estado=CONCLUIDA decisao=COMMIT
+[coordenador] concorrente-b estado=CONCLUIDA decisao=ABORT
+[coordenador] nuvem-indisponivel estado=CONCLUIDA decisao=COMMIT

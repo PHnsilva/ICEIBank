@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSOES = {
     1: "21cfea62f23c6035d418556eb10fc3a6cde4bb25",
     2: "0d03c61cd96c17722eba6111cd0be8eca52ce938",
+    3: "3e176b67b563d749f9b9eef7703f8b6d947fc67d",
 }
 
 
@@ -40,7 +41,7 @@ def esperar(condicao, timeout=35):
 
 
 def fonte(sprint):
-    return ROOT if sprint == 3 else ROOT / ".local/sprints" / str(sprint)
+    return ROOT if sprint >= 4 else ROOT / ".local/sprints" / str(sprint)
 
 
 class Cluster:

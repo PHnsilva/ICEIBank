@@ -1,0 +1,13 @@
+﻿{
+    "recursos":  [
+                     {
+                         "recurso":  "Microsoft-Windows-Subsystem-Linux",
+                         "reinicioNecessario":  true
+                     },
+                     {
+                         "recurso":  "VirtualMachinePlatform",
+                         "reinicioNecessario":  true
+                     }
+                 ],
+    "sucesso":  true
+}

@@ -1,0 +1,6 @@
+Get-Date
+01/12/2026 11:20:02
+{
+  "semToken": 401,
+  "comToken": 200
+}

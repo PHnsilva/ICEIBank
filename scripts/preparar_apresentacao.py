@@ -53,13 +53,13 @@ def main():
         env = {**os.environ, "BOT": "true", "CI": "true"}
         subprocess.run(
             [sdk, "--disable-analytics"],
-            cwd=ROOT / "app_mobile",
+            cwd=fonte(3) / "app_mobile",
             env=env,
             check=True,
         )
         subprocess.run(
             [sdk, "pub", "get"],
-            cwd=ROOT / "app_mobile",
+            cwd=fonte(3) / "app_mobile",
             env=env,
             check=True,
         )
@@ -72,7 +72,7 @@ def main():
                 "--no-web-resources-cdn",
                 "--dart-define=ICEIBANK_HOST=127.0.0.1",
             ],
-            cwd=ROOT / "app_mobile",
+            cwd=fonte(3) / "app_mobile",
             env=env,
             check=True,
         )

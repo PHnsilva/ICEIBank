@@ -1,0 +1,17 @@
+Get-Date
+01/12/2026 11:19:46
+{
+  "idOrigem": 0,
+  "idDestino": 1,
+  "valor": "10.00",
+  "txId": "commit",
+  "coordenador": 2,
+  "resultado": "COMMIT",
+  "estado": "CONCLUIDA",
+  "status": "concluida",
+  "pendentesDeConfirmacao": [],
+  "motivos": [],
+  "mensagem": "Transferência concluída pelo 2PC.",
+  "saldoOrigem": "90.00",
+  "saldoDestino": "110.00"
+}

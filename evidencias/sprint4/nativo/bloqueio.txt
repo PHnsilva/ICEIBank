@@ -1,0 +1,21 @@
+Get-Date
+01/12/2026 11:21:00
+{
+  "conta": {
+    "id": 0,
+    "nomeAluno": "Conta de demonstração",
+    "saldo": "80.00",
+    "reservado": "50.00",
+    "disponivel": "30.00",
+    "vetorAtual": [
+      69,
+      86,
+      102
+    ],
+    "versaoAgencia": "b3da58d7-d2d1-4810-8752-e5090b49e465"
+  },
+  "saque": {
+    "detail": "Saldo disponível insuficiente para realizar o saque."
+  },
+  "http": 422
+}
