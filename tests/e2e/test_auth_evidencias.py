@@ -6,7 +6,7 @@ from playwright.sync_api import expect
 
 from agencia.app.auth import emitir_token
 
-EVIDENCIAS = Path(__file__).resolve().parents[2] / "evidencias" / "sprint2" / "regressao"
+EVIDENCIAS = Path(__file__).resolve().parents[2] / "evidencias" / "sprint4" / "regressao"
 
 
 def consultar_swagger(page, id, token=None):

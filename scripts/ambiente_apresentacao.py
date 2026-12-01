@@ -57,6 +57,7 @@ class Cluster:
         self.env = {
             **os.environ,
             "JWT_SECRET": secrets.token_urlsafe(48),
+            "TOKEN_INTERNO": secrets.token_urlsafe(48),
             "AGENCIAS_JWT_SECRET": secrets.token_urlsafe(48),
             "LOGIN_USUARIO": "aluno",
             "LOGIN_SENHA_HASH": PasswordHash.recommended().hash("iceibank-sprint1"),
@@ -116,7 +117,7 @@ class Cluster:
             raise RuntimeError("Processo já iniciado.")
         log = (self.dados / f"servidor-{agencia}.log").open("a", encoding="utf-8")
         self.logs.append(log)
-        extra = ", ativar_eleicao=True" if self.sprint == 3 else ""
+        extra = ", ativar_eleicao=True" if self.sprint >= 3 else ""
         codigo = (
             "from pathlib import Path; import uvicorn; from agencia.app.main import criar_aplicacao; "
             f"app=criar_aplicacao({agencia},Path({str(self.dados)!r}){extra}); "

@@ -5,7 +5,7 @@ from scripts.ambiente_sprint2 import aguardar
 
 from playwright.sync_api import expect
 
-EVIDENCIAS = Path(__file__).resolve().parents[2] / "evidencias" / "sprint2" / "regressao"
+EVIDENCIAS = Path(__file__).resolve().parents[2] / "evidencias" / "sprint4" / "regressao"
 
 
 def captura(page, nome):
@@ -62,10 +62,10 @@ def test_fluxo_completo_tres_agencias(page, contas):
     operar(page, "sacar", "10.00")
     expect(page.locator("#saldo")).to_contain_text("115,00")
     operar(page, "transferir", "15.00", id+3)
-    expect(page.locator("#mensagem")).to_contain_text("Transferência local realizada")
+    expect(page.locator("#mensagem")).to_contain_text("Transferência concluída pelo 2PC")
     operar(page, "remota", "20.00", id+1)
     aguardar(lambda: c.get(f"http://localhost:{4078+(id+1)%3}/contas/{id+1}").json()["saldo"] == "120.00")
-    expect(page.locator("#mensagem")).to_contain_text("Transferência publicada para a agência de destino")
+    expect(page.locator("#mensagem")).to_contain_text("Transferência concluída pelo 2PC")
     expect(page.locator("#saldo")).to_contain_text("80,00")
     captura(page, "frontend-transferencia.png")
     page.locator("#agencia").select_option("1")
@@ -74,13 +74,13 @@ def test_fluxo_completo_tres_agencias(page, contas):
     expect(page.locator("#saldo")).to_contain_text("120,00")
     operar(page, "remota", "10.00", id+2)
     aguardar(lambda: c.get(f"http://localhost:{4078+(id+2)%3}/contas/{id+2}").json()["saldo"] == "110.00")
-    expect(page.locator("#mensagem")).to_contain_text("Transferência publicada para a agência de destino")
+    expect(page.locator("#mensagem")).to_contain_text("Transferência concluída pelo 2PC")
     page.locator("#agencia").select_option("2")
     consultar(page, id+2)
     expect(page.locator("#saldo")).to_contain_text("110,00")
     operar(page, "remota", "5.00", id)
     aguardar(lambda: c.get(f"http://localhost:{4078+(id)%3}/contas/{id}").json()["saldo"] == "85.00")
-    expect(page.locator("#mensagem")).to_contain_text("Transferência publicada para a agência de destino")
+    expect(page.locator("#mensagem")).to_contain_text("Transferência concluída pelo 2PC")
     assert [c.get(f"http://localhost:{4078+n%3}/contas/{n}").json()["saldo"] for n in (id, id+1, id+2, id+3)] == ["85.00", "110.00", "105.00", "115.00"]
     historicos = [c.get(f"http://localhost:{4078+n%3}/contas/{n}/historico").json() for n in (id, id+1, id+2, id+3)]
     (EVIDENCIAS / "fluxo-tres-agencias.json").write_text(json.dumps({
@@ -97,7 +97,7 @@ def test_erros_visiveis_e_saldo_preservado(page, contas):
     entrar(page)
     consultar(page, id)
     operar(page, "sacar", "999999.00")
-    expect(page.get_by_role("alert")).to_contain_text("HTTP 400 — Saldo insuficiente")
+    expect(page.get_by_role("alert")).to_contain_text("HTTP 422 — Saldo disponível insuficiente")
     expect(page.locator("#saldo")).to_contain_text("100,00")
     captura(page, "frontend-erro.png")
     page.locator("#conta").fill("999999")
@@ -148,10 +148,10 @@ def test_historico_conta_com_endpoint_real(page, contas):
     operar(page, "sacar", "10.00")
     expect(page.locator("#mensagem")).to_contain_text("Saque realizado")
     operar(page, "transferir", "15.00", id+3)
-    expect(page.locator("#mensagem")).to_contain_text("Transferência local realizada")
+    expect(page.locator("#mensagem")).to_contain_text("Transferência concluída pelo 2PC")
     operar(page, "remota", "20.00", id+1)
     aguardar(lambda: c.get(f"http://localhost:{4078+(id+1)%3}/contas/{id+1}").json()["saldo"] == "120.00")
-    expect(page.locator("#mensagem")).to_contain_text("Transferência publicada para a agência de destino")
+    expect(page.locator("#mensagem")).to_contain_text("Transferência concluída pelo 2PC")
     page.get_by_role("button", name="Consultar histórico").click()
     expect(page.locator("#historico-itens tr")).to_have_count(5)
     expect(page.locator("#historico-info")).to_contain_text("105,00")
@@ -161,7 +161,7 @@ def test_historico_conta_com_endpoint_real(page, contas):
     expect(page.locator("#historico-itens tr")).to_have_count(0)
     page.get_by_role("button", name="Consultar histórico").click()
     expect(page.locator("#historico-itens tr")).to_have_count(2)
-    expect(page.locator("#historico-itens")).to_contain_text("Transferência local recebida")
+    expect(page.locator("#historico-itens")).to_contain_text("Movimentação 2PC confirmada")
 
 
 def test_destino_ausente_publica_sem_afirmar_credito(page, contas):
@@ -169,10 +169,9 @@ def test_destino_ausente_publica_sem_afirmar_credito(page, contas):
     entrar(page)
     consultar(page, id)
     operar(page, "remota", "5.00", 999997)
-    expect(page.locator("#mensagem")).to_contain_text("entrega assíncrona")
-    expect(page.locator("#mensagem")).not_to_contain_text("Saldo do destino")
-    expect(page.locator("#saldo")).to_contain_text("95,00")
-    assert c.get(f"http://localhost:4078/contas/{id}/historico").json()["saldoAtual"] == "95.00"
+    expect(page.locator("#mensagem")).to_contain_text("HTTP 422")
+    expect(page.locator("#saldo")).to_contain_text("100,00")
+    assert c.get(f"http://localhost:4078/contas/{id}").json()["reservado"] == "0.00"
 
 
 def test_expiracao_durante_consulta_nao_restaura_dados_da_sessao(page, contas):
