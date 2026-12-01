@@ -22,6 +22,10 @@ class RegistroEventos:
         self._caminho = self._diretorio_dados / f"eventos-agencia-{agencia_id}.jsonl"
         self._lock = Lock()
         self._historicos: dict[int, list[dict[str, Any]]] = {}
+        if self._caminho.exists():
+            for linha in self._caminho.read_text(encoding="utf-8").splitlines():
+                if linha.strip():
+                    self._indexar(json.loads(linha))
 
     @property
     def caminho(self) -> Path:
@@ -48,19 +52,21 @@ class RegistroEventos:
             self._diretorio_dados.mkdir(parents=True, exist_ok=True)
             with self._caminho.open("a", encoding="utf-8", newline="\n") as arquivo:
                 arquivo.write(f"{linha}\n")
-            # Indexa somente a conta efetivamente afetada por este evento.
-            campo = {
-                "TRANSFERENCIA_DEBITO": "idOrigem",
-                "TRANSFERENCIA_CREDITO": "idDestino",
-                "TRANSFERENCIA_CREDITO_REMOTO": "idDestino",
-                "TRANSFERENCIA_FALHOU": "idOrigem",
-            }.get(tipo, "idConta")
-            id_conta = evento["detalhes"].get(campo)
-            if type(id_conta) is int:
-                self._historicos.setdefault(id_conta, []).append(deepcopy(evento))
+            self._indexar(evento)
 
         print(linha, flush=True)
         return evento
+
+    def _indexar(self, evento):
+        campo = {
+            "TRANSFERENCIA_DEBITO": "idOrigem",
+            "TRANSFERENCIA_CREDITO": "idDestino",
+            "TRANSFERENCIA_CREDITO_REMOTO": "idDestino",
+            "TRANSFERENCIA_FALHOU": "idOrigem",
+        }.get(evento["tipo"], "idConta")
+        conta = evento["detalhes"].get(campo)
+        if type(conta) is int:
+            self._historicos.setdefault(conta, []).append(deepcopy(evento))
 
     def historico(self, id_conta: int, offset: int = 0, limite: int = 50) -> tuple[list[dict[str, Any]], int]:
         """Snapshot paginado do processo atual; logs de processos antigos não são saldos atuais."""

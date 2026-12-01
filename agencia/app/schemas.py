@@ -83,8 +83,10 @@ class ContaSaida(EsquemaBase):
     id: int
     nome_aluno: str = Field(alias="nomeAluno")
     saldo: Decimal
+    reservado: Decimal = Decimal("0.00")
+    disponivel: Decimal = Decimal("0.00")
 
-    @field_serializer("saldo")
+    @field_serializer("saldo", "reservado", "disponivel")
     def serializar_saldo(self, saldo: Decimal) -> str:
         return formatar_moeda(saldo)
 

@@ -1,11 +1,22 @@
 """Configurações compartilhadas pelas instâncias das agências."""
 
+import os
+
 OFFSET = 78
 NUMERO_AGENCIAS = 3
-PORTA_BASE = 4000 + OFFSET
+PORTA_BASE = int(os.environ.get("PORTA_BASE", 4000 + OFFSET))
 
 PORTAS_AGENCIAS = tuple(PORTA_BASE + agencia_id for agencia_id in range(NUMERO_AGENCIAS))
-URLS_AGENCIAS = tuple(f"http://localhost:{porta}" for porta in PORTAS_AGENCIAS)
+PORTA_PUBLICA_BASE = int(os.environ.get("PORTA_PUBLICA_BASE", PORTA_BASE))
+URLS_AGENCIAS = tuple(f"http://localhost:{PORTA_PUBLICA_BASE + agencia}" for agencia in range(NUMERO_AGENCIAS))
+HOSTS_INTERNOS = os.environ.get("AGENCIAS_HOSTS", "127.0.0.1,127.0.0.1,127.0.0.1").split(",")
+if len(HOSTS_INTERNOS) != NUMERO_AGENCIAS:
+    raise ValueError("AGENCIAS_HOSTS deve conter os três hosts.")
+
+
+def url_interna(agencia_id: int) -> str:
+    return f"http://{HOSTS_INTERNOS[agencia_id]}:{PORTAS_AGENCIAS[agencia_id]}"
+
 
 
 def agencia_responsavel(id_conta: int) -> int:

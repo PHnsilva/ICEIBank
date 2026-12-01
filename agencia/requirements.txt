@@ -7,3 +7,4 @@ PyJWT==2.13.0
 pwdlib[argon2]==0.3.0
 python-dotenv==1.2.2
 aio-pika==10.1.0
+boto3==1.44.18

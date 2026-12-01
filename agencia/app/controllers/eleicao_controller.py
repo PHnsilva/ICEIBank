@@ -4,13 +4,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..auth import agencia_autenticada
+from ..auth import autenticacao_interna
 from ..config import NUMERO_AGENCIAS
 from ..schemas import Vetor
 from ..services.eleicao import COORDENADOR, ELEICAO, LIDER
 
 router = APIRouter(tags=["eleição"])
-autenticacao_interna = [Depends(agencia_autenticada)]
+autenticacao_interna = [Depends(autenticacao_interna)]
 IdAgencia = Annotated[int, Field(strict=True, ge=0, lt=NUMERO_AGENCIAS)]
 
 

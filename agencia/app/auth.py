@@ -91,6 +91,12 @@ def token_agencia(config: ConfiguracaoAuth, origem: int, destino: int, caminho: 
                         tipo="agencia", mensagem=resumo_mensagem(caminho, corpo))
 
 
+def autenticacao_interna(request: Request):
+    recebido = request.headers.get("x-token-interno", "")
+    if not hmac.compare_digest(recebido, request.app.state.token_interno):
+        raise erro_401("Token interno ausente ou inválido.")
+
+
 async def agencia_autenticada(
     request: Request,
     credencial: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],

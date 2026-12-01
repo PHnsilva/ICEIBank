@@ -36,3 +36,4 @@ def ambiente_auth(monkeypatch):
     monkeypatch.setenv("LOGIN_USUARIO", "aluno")
     monkeypatch.setenv("LOGIN_SENHA_HASH", HASH_TESTE)
     monkeypatch.setenv("JWT_TTL_SECONDS", "900")
+    monkeypatch.setenv("TOKEN_INTERNO", "token-interno-teste-" * 3)

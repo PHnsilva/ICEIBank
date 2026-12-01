@@ -31,7 +31,12 @@ async def processar_credito(estado, corpo) -> bool:
             estado.registro.registrar("CREDITO_REMOTO_FALHOU", vetor,
                                       {**detalhes, "motivo": "conta não encontrada"})
             return False
+        if credito.id_transferencia and credito.id_transferencia in estado.creditos_recebidos:
+            return True
         conta.saldo += credito.valor
+        if credito.id_transferencia:
+            estado.creditos_recebidos.add(credito.id_transferencia)
+        estado.salvar()
         estado.registro.registrar("TRANSFERENCIA_CREDITO_REMOTO", vetor,
                                   {**detalhes, "saldo": formatar_moeda(conta.saldo)})
         return True

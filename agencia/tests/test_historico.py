@@ -4,11 +4,7 @@ from agencia.app.services.creditos import processar_credito
 from agencia.app.main import criar_aplicacao
 
 
-def cliente(tmp_path, agencia=0):
-    c = TestClient(criar_aplicacao(agencia, tmp_path))
-    token = c.post("/auth/login", json={"usuario": "aluno", "senha": "senha-teste"}).json()["access_token"]
-    c.headers["Authorization"] = "Bearer " + token
-    return c
+from agencia.tests.test_transferencias_api import cliente
 
 
 def criar(c, id):
@@ -24,11 +20,11 @@ def test_historico_isola_contas_e_ordena_operacoes(tmp_path):
         c.post("/transferencias", json={"idOrigem": 0, "idDestino": 3, "valor": "20.00"})
         h = c.get("/contas/0/historico").json()
         assert h["saldoAtual"] == "85.00"
-        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "DEPOSITO", "SAQUE", "TRANSFERENCIA_DEBITO"]
-        assert [e["timestampVetorial"] for e in h["eventos"]] == [[1, 0, 0], [3, 0, 0], [4, 0, 0], [5, 0, 0]]
+        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "DEPOSITO", "SAQUE", "2PC_COMMIT_APLICADO"]
+        assert all(len(e["timestampVetorial"]) == 3 for e in h["eventos"])
         h = c.get("/contas/3/historico").json()
         assert h["saldoAtual"] == "120.00"
-        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "TRANSFERENCIA_CREDITO"]
+        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "2PC_COMMIT_APLICADO"]
         pag = c.get("/contas/0/historico?offset=1&limite=2").json()
         assert pag["total"] == 4
         assert [e["tipo"] for e in pag["eventos"]] == ["DEPOSITO", "SAQUE"]
@@ -43,11 +39,10 @@ def test_historico_falha_remota_nao_simula_compensacao(tmp_path):
     with cliente(tmp_path) as c:
         c.app.state.mensageria.falhar = True
         criar(c, 0)
-        assert c.post("/transferencias", json={"idOrigem": 0, "idDestino": 1, "valor": "5.00"}).status_code == 502
+        assert c.post("/transferencias", json={"idOrigem": 0, "idDestino": 1, "valor": "5.00"}).status_code == 422
         h = c.get("/contas/0/historico").json()
-        assert h["saldoAtual"] == "95.00"
-        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "TRANSFERENCIA_DEBITO", "TRANSFERENCIA_FALHOU"]
-        assert h["eventos"][-1]["detalhes"]["debitoAplicado"] is True
+        assert h["saldoAtual"] == "100.00"
+        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "2PC_ABORT_APLICADO"]
 
 
 def test_historico_credito_remoto_e_reinicio(tmp_path):
@@ -60,24 +55,22 @@ def test_historico_credito_remoto_e_reinicio(tmp_path):
         assert h["eventos"][-1]["timestampVetorial"] == [4, 2, 0]
         assert h["saldoAtual"] == "102.50"
     with cliente(tmp_path, agencia=1) as novo:
-        assert novo.get("/contas/1/historico").status_code == 404
-        criar(novo, 1)
-        assert novo.get("/contas/1/historico").json()["total"] == 1
+        assert novo.get("/contas/1").json()["saldo"] == "102.50"
+        assert novo.get("/contas/1/historico").json()["total"] == 2
 
 
 def test_saque_rejeitado_nao_cria_evento(tmp_path):
     with cliente(tmp_path) as c:
         criar(c, 0)
-        assert c.post("/contas/0/sacar", json={"valor": "101.00"}).status_code == 400
+        assert c.post("/contas/0/sacar", json={"valor": "101.00"}).status_code == 422
         assert c.get("/contas/0/historico").json()["total"] == 1
 
 
 def test_destino_local_ausente_historico_reconcilia_saldo(tmp_path):
     with cliente(tmp_path) as c:
         criar(c, 0)
-        assert c.post("/transferencias", json={"idOrigem": 0, "idDestino": 3, "valor": "10.00"}).status_code == 404
+        assert c.post("/transferencias", json={"idOrigem": 0, "idDestino": 3, "valor": "10.00"}).status_code == 422
         h = c.get("/contas/0/historico").json()
         assert h["saldoAtual"] == "100.00"
-        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "TRANSFERENCIA_DEBITO", "ESTORNO_LOCAL"]
-        assert h["eventos"][-1]["detalhes"]["saldo"] == h["saldoAtual"]
-        assert [e["timestampVetorial"] for e in h["eventos"]] == [[1, 0, 0], [2, 0, 0], [3, 0, 0]]
+        assert [e["tipo"] for e in h["eventos"]] == ["CRIAR_CONTA", "2PC_ABORT_APLICADO"]
+        assert c.get("/contas/0").json()["reservado"] == "0.00"

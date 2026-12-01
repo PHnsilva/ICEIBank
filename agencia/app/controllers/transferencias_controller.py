@@ -1,64 +1,54 @@
-"""Transferência local síncrona ou publicação de crédito remoto pelo RabbitMQ."""
-
-from typing import Any
+"""Entrada pública JWT, encaminhada à líder que coordena o 2PC."""
 from uuid import uuid4
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 from ..auth import usuario_autenticado
-from ..config import agencia_responsavel
-from ..schemas import CENTAVOS, TransferenciaSolicitada, formatar_moeda
-from ..services.mensageria import FalhaPublicacao
+from ..protocolo_schemas import Transferencia2PC
+from .protocolo_controller import coordenar
 
 router = APIRouter(tags=["transferências"])
 
 
 @router.post("/transferencias", dependencies=[Depends(usuario_autenticado)])
-async def transferir(dados: TransferenciaSolicitada, request: Request) -> dict[str, Any]:
-    estado = request.app.state.estado_agencia
-    valor = dados.valor.quantize(CENTAVOS)
-    destino = agencia_responsavel(dados.id_destino)
-    id_transferencia = str(uuid4())
-    detalhes = {"idOrigem": dados.id_origem, "idDestino": dados.id_destino,
-                "valor": formatar_moeda(valor), "idTransferencia": id_transferencia}
-    async with estado.lock:
-        origem = estado.contas.get(dados.id_origem)
-        if origem is None:
-            raise HTTPException(404, "Conta de origem não encontrada nesta agência. Envie à agência responsável.")
-        if origem.saldo < valor:
-            raise HTTPException(400, "Saldo insuficiente para realizar a transferência.")
-        origem.saldo -= valor
-        estado.registro.registrar("TRANSFERENCIA_DEBITO", estado.relogio.evento_local(),
-                                  {**detalhes, "saldo": formatar_moeda(origem.saldo)})
-        resultado = {**detalhes, "saldoOrigem": formatar_moeda(origem.saldo)}
-        if destino == estado.agencia_id:
-            conta_destino = estado.contas.get(dados.id_destino)
-            if conta_destino is None:
-                origem.saldo += valor
-                estado.registro.registrar("ESTORNO_LOCAL", estado.relogio.evento_local(),
-                    {**detalhes, "idConta": origem.id, "saldo": formatar_moeda(origem.saldo)})
-                raise HTTPException(404, "Conta de destino não encontrada. O débito local foi restaurado.")
-            conta_destino.saldo += valor
-            estado.registro.registrar("TRANSFERENCIA_CREDITO", estado.relogio.evento_local(),
-                                      {**detalhes, "saldo": formatar_moeda(conta_destino.saldo)})
-            return {**resultado, "tipo": "local", "status": "concluida",
-                    "saldoOrigem": formatar_moeda(origem.saldo),
-                    "mensagem": "Transferência local realizada com sucesso.",
-                    "saldoDestino": formatar_moeda(conta_destino.saldo)}
+async def transferir(dados: Transferencia2PC, request: Request):
+    if dados.id_origem == dados.id_destino:
+        raise HTTPException(400, "Origem e destino devem ser diferentes.")
+    dados = dados.model_copy(update={"tx_id": dados.tx_id or str(uuid4())})
+    lider = request.app.state.eleicao.lider
+    if lider is None:
+        return JSONResponse(status_code=503, content={
+            "detail": "Sem líder disponível. Consulte o resultado pelo txId antes de tentar novamente.",
+            "txId": dados.tx_id,
+        })
+    try:
+        if lider == request.app.state.estado_agencia.agencia_id:
+            return await coordenar(dados, request)
+        return await request.app.state.cliente_interno.enviar(
+            lider, "/2pc/coordenar", dados.model_dump(mode="json", by_alias=True), timeout=15,
+        )
+    except httpx.HTTPStatusError as erro:
+        return JSONResponse(status_code=erro.response.status_code, content=erro.response.json())
+    except (httpx.RequestError, ValueError):
+        return JSONResponse(status_code=503, content={
+            "detail": "Resposta do coordenador indisponível. O resultado pode ter sido decidido. Consulte o txId antes de repetir.",
+            "txId": dados.tx_id, "coordenador": lider,
+        })
 
-        vetor_envio = estado.relogio.ao_enviar()
-        mensagem = {"idConta": dados.id_destino, "idOrigem": dados.id_origem,
-                    "valor": formatar_moeda(valor), "vetorEnvio": vetor_envio,
-                    "origemAgencia": estado.agencia_id, "idTransferencia": id_transferencia}
+
+@router.get("/transferencias/{tx_id}", dependencies=[Depends(usuario_autenticado)])
+async def consultar_transferencia(tx_id: str, request: Request):
+    """Consulta todas as agências, inclusive a coordenadora antiga após failover."""
+    encontrados = []
+    for agencia in range(3):
         try:
-            await request.app.state.mensageria.publicar(f"agencia.{destino}.creditar", mensagem)
-        except FalhaPublicacao:
-            estado.registro.registrar("TRANSFERENCIA_FALHOU", estado.relogio.evento_local(),
-                {**detalhes, "saldoOrigem": formatar_moeda(origem.saldo), "debitoAplicado": True,
-                 "motivo": "publicação não confirmada pelo broker"})
-            raise HTTPException(502, "O broker não confirmou a publicação. O débito já foi aplicado e não foi restaurado; consulte o histórico antes de repetir.") from None
-        estado.registro.registrar("TRANSFERENCIA_PUBLICADA", vetor_envio,
-                                  {**detalhes, "agenciaDestino": destino})
-        return {**resultado, "tipo": "entre-agencias", "status": "publicada",
-                "vetorEnvio": vetor_envio,
-                "mensagem": "Transferência publicada para a agência de destino (entrega assíncrona)."}
+            dados = await request.app.state.cliente_interno.enviar(agencia, f"/2pc/status/{tx_id}")
+            if not dados.get("desconhecida"):
+                encontrados.append(dados)
+        except (httpx.HTTPError, ValueError):
+            continue
+    if encontrados:
+        return {"txId": tx_id, "coordenacoes": encontrados}
+    raise HTTPException(503, "Transação ainda não localizada. Uma coordenadora pode estar indisponível.")
