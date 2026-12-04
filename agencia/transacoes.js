@@ -2,6 +2,7 @@
 const base = Number(process.env.PORTA_BASE || 4078);
 const hosts = (process.env.AGENCIAS_HOSTS || '127.0.0.1,127.0.0.1,127.0.0.1').split(',');
 const token = process.env.TOKEN_INTERNO;
+const filtro = process.env.TX_ID || '';
 if (!token) {
   console.error('Defina TOKEN_INTERNO no ambiente.');
   process.exitCode = 1;
@@ -19,10 +20,10 @@ if (!token) {
           continue;
         }
         const {coordenacoes, participacoes} = await resp.json();
-        for (const c of coordenacoes) {
+        for (const c of coordenacoes.filter(c => !filtro || c.txId === filtro)) {
           console.log(`[coordenador] ${c.txId} estado=${c.estado} decisao=${c.decisao}`);
         }
-        for (const p of participacoes) {
+        for (const p of participacoes.filter(p => !filtro || p.txId === filtro)) {
           console.log(`[participante] ${p.txId} ${p.operacao.tipo} conta=${p.operacao.idConta} valor=${p.operacao.valor} estado=${p.estado}`);
         }
         if (!coordenacoes.length && !participacoes.length) console.log('(nenhuma transação)');
