@@ -1,0 +1,60 @@
+Get-Date
+01/12/2026 11:21:12
+{
+  "cenario": "nuvem-indisponivel",
+  "http": 200,
+  "contas": {
+    "0": {
+      "id": 0,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "9.00",
+      "reservado": "0.00",
+      "disponivel": "9.00",
+      "vetorAtual": [
+        112,
+        146,
+        171
+      ],
+      "versaoAgencia": "20ad4514-a7b5-4f58-bc60-811f4b71e6e2"
+    },
+    "1": {
+      "id": 1,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "191.00",
+      "reservado": "0.00",
+      "disponivel": "191.00",
+      "vetorAtual": [
+        112,
+        149,
+        173
+      ],
+      "versaoAgencia": "03fda770-7995-4543-9d18-0fba1c63f546"
+    },
+    "2": {
+      "id": 2,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        112,
+        149,
+        176
+      ],
+      "versaoAgencia": "e192ad24-9f4e-4b35-950d-1e6c2e0cee0b"
+    },
+    "3": {
+      "id": 3,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        112,
+        146,
+        171
+      ],
+      "versaoAgencia": "20ad4514-a7b5-4f58-bc60-811f4b71e6e2"
+    }
+  }
+}

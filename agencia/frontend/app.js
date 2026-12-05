@@ -39,7 +39,7 @@ async function api(caminho, corpo) {
       headers: { ...(corpo === undefined ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(20000),
     });
   } catch {
     throw new Error("Não foi possível comunicar com a agência selecionada. Verifique se ela está em execução. Se enviou uma operação, consulte o saldo antes de tentar novamente.");
@@ -51,7 +51,7 @@ async function api(caminho, corpo) {
   if (!resposta.ok) {
     if (resposta.status === 401) sair();
     const campos = (dados.erros || []).map((e) => `${e.campo}: ${e.mensagem}`).join(" ");
-    const erro = new Error(`HTTP ${resposta.status} — ${dados.detail || "Erro na API."}${campos ? " " + campos : ""}`);
+    const erro = new Error(`HTTP ${resposta.status} — ${dados.detail || "Erro na API."}${dados.txId ? ` Transação ${dados.txId}.` : ""}${campos ? " " + campos : ""}`);
     erro.status = resposta.status;
     throw erro;
   }
@@ -85,6 +85,7 @@ function limparHistorico() {
   $("#historico-info").textContent = "Consulte o histórico da conta selecionada para ver as movimentações atuais.";
 }
 const tiposEvento = {
+  "2PC_COMMIT_APLICADO": "Movimentação 2PC confirmada", "2PC_ABORT_APLICADO": "Reserva liberada por aborto",
   CRIAR_CONTA: "Abertura de conta", DEPOSITO: "Depósito", SAQUE: "Saque",
   TRANSFERENCIA_DEBITO: "Transferência enviada · débito",
   TRANSFERENCIA_CREDITO: "Transferência local recebida",
@@ -167,7 +168,13 @@ $("#operacao-form").addEventListener("submit", (event) => {
       throw erro;
     }
     // A resposta da mutação já confirma o saldo: não transformar uma falha de leitura em falha da operação.
-    mostrarConta(transferencia ? { ...contaAtual, saldo: resultado.saldoOrigem } : resultado);
+    if (!transferencia || resultado.saldoOrigem !== undefined) {
+      mostrarConta(transferencia ? { ...contaAtual, saldo: resultado.saldoOrigem } : resultado);
+    }
+    if (transferencia && resultado.status === "pendente") {
+      avisar(`${resultado.mensagem} Transação ${resultado.txId}. Consulte o resultado antes de repetir.`);
+      return;
+    }
     avisar(transferencia ? `${resultado.mensagem}\nConta ${id} → Conta ${dados.destino} · ${moeda(resultado.valor)}\nSaldo da origem: ${moeda(resultado.saldoOrigem)}${resultado.status === "publicada" ? "\nO crédito será processado pelo destino. Consulte o saldo e o histórico naquela agência." : ` · Saldo do destino: ${moeda(resultado.saldoDestino)}`}` : `${dados.operacao === "depositar" ? "Depósito" : "Saque"} realizado com sucesso. Saldo: ${moeda(resultado.saldo)}.`);
   });
 });

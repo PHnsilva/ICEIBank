@@ -6,8 +6,8 @@ import os
 
 import httpx
 
-from ..auth import ConfiguracaoAuth, token_agencia
-from ..config import NUMERO_AGENCIAS, porta_da_agencia
+from ..auth import ConfiguracaoAuth
+from ..config import NUMERO_AGENCIAS, url_interna
 from ..estado_agencia import EstadoAgencia
 
 ELEICAO = "/bully/eleicao"
@@ -29,10 +29,11 @@ def _segundos_configurados(nome: str, padrao: float) -> float:
 
 
 class Eleicao:
-    def __init__(self, estado: EstadoAgencia, auth: ConfiguracaoAuth):
+    def __init__(self, estado: EstadoAgencia, auth: ConfiguracaoAuth, token_interno: str = ""):
         self.estado = estado
         self.agencia_id = estado.agencia_id
         self.auth = auth
+        self.token_interno = token_interno
         self.pares = tuple(par for par in range(NUMERO_AGENCIAS) if par != self.agencia_id)
         self.maiores = tuple(par for par in self.pares if par > self.agencia_id)
         self.lider: int | None = None
@@ -63,11 +64,10 @@ class Eleicao:
 
     async def _enviar(self, cliente, par, caminho, campo):
         corpo = {campo: self.agencia_id, "vetorEnvio": self.estado.relogio.ao_enviar()}
-        token = token_agencia(self.auth, self.agencia_id, par, caminho, corpo)
         try:
             resposta = await cliente.post(
-                f"http://127.0.0.1:{porta_da_agencia(par)}{caminho}",
-                json=corpo, headers={"Authorization": f"Bearer {token}"},
+                f"{url_interna(par)}{caminho}",
+                json=corpo, headers={"x-token-interno": self.token_interno},
             )
             return resposta.status_code == 200
         except httpx.RequestError:
@@ -97,7 +97,7 @@ class Eleicao:
 
     async def _consultar(self, cliente, par):
         try:
-            resposta = await cliente.get(f"http://127.0.0.1:{porta_da_agencia(par)}{LIDER}")
+            resposta = await cliente.get(f"{url_interna(par)}{LIDER}")
             resposta.raise_for_status()
             dados = resposta.json()
             if isinstance(dados, dict) and dados.get("idAgencia") == par:

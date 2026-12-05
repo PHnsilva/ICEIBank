@@ -1,0 +1,62 @@
+Get-Date
+01/12/2026 11:20:51
+{
+  "cenario": 4,
+  "ponto": "coordenador-apos-decidir",
+  "http": 503,
+  "resultado": "COMMIT",
+  "contas": {
+    "0": {
+      "id": 0,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "80.00",
+      "reservado": "0.00",
+      "disponivel": "80.00",
+      "vetorAtual": [
+        64,
+        77,
+        94
+      ],
+      "versaoAgencia": "b3da58d7-d2d1-4810-8752-e5090b49e465"
+    },
+    "1": {
+      "id": 1,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "120.00",
+      "reservado": "0.00",
+      "disponivel": "120.00",
+      "vetorAtual": [
+        63,
+        82,
+        96
+      ],
+      "versaoAgencia": "03fda770-7995-4543-9d18-0fba1c63f546"
+    },
+    "2": {
+      "id": 2,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        63,
+        82,
+        98
+      ],
+      "versaoAgencia": "5f8eceb3-886f-4a21-b9fc-0e15d34a21c5"
+    },
+    "3": {
+      "id": 3,
+      "nomeAluno": "Conta de demonstração",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        64,
+        77,
+        94
+      ],
+      "versaoAgencia": "b3da58d7-d2d1-4810-8752-e5090b49e465"
+    }
+  }
+}

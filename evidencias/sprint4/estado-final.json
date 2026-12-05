@@ -1,0 +1,17 @@
+{
+  "verificadoEmUTC": "2026-12-05T01:18:23.990205+00:00",
+  "lideres": [
+    2,
+    2,
+    2
+  ],
+  "contas": 33,
+  "somaSaldosAtual": "3356.50",
+  "reservasAtivas": 0,
+  "participacoesPreparadas": 0,
+  "coordenacoes": 40,
+  "coordenacoesNaoConcluidas": 0,
+  "publicacoesPendentes": 0,
+  "objetosS3": 40,
+  "comprovantesAusentes": []
+}

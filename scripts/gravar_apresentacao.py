@@ -1176,7 +1176,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--sprint1", type=Path, default=fonte(1))
     p.add_argument("--sprint2", type=Path, default=fonte(2))
-    p.add_argument("--flutter-web", type=Path, default=ROOT / "app_mobile/build/web")
+    p.add_argument("--sprint3", type=Path, default=fonte(3))
+    p.add_argument("--flutter-web", type=Path, default=fonte(3) / "app_mobile/build/web")
     p.add_argument("--chromium", default=None)
     p.add_argument(
         "--saida",
@@ -1192,7 +1193,7 @@ def main():
         help="Grava apenas uma sprint para ensaio",
     )
     args = p.parse_args()
-    for n, path in [(1, args.sprint1), (2, args.sprint2)]:
+    for n, path in [(1, args.sprint1), (2, args.sprint2), (3, args.sprint3)]:
         if args.somente not in (None, n):
             continue
         atual = subprocess.check_output(
@@ -1209,7 +1210,7 @@ def main():
         str(n): subprocess.check_output(
             ["git", "-C", str(path), "rev-parse", "HEAD"], text=True
         ).strip()
-        for n, path in [(1, args.sprint1), (2, args.sprint2), (3, ROOT)]
+        for n, path in [(1, args.sprint1), (2, args.sprint2), (3, args.sprint3)]
         if path.exists()
     }
     (filme.saida / "versoes.json").write_text(
@@ -1234,7 +1235,7 @@ def main():
             if args.somente in (None, 2):
                 sprint2(filme, browser, args.sprint2.resolve())
             if args.somente in (None, 3):
-                sprint3(filme, browser, ROOT, args.flutter_web)
+                sprint3(filme, browser, args.sprint3.resolve(), args.flutter_web)
         except Exception:
             for n, context in enumerate(browser.contexts):
                 for j, page in enumerate(context.pages):

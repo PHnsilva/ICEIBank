@@ -1,0 +1,13 @@
+Get-Date
+04/12/2026 17:19:57
+{
+  "servicos": {
+    "sns": "running",
+    "sqs": "running",
+    "lambda": "running",
+    "s3": "running",
+    "dynamodb": "running",
+    "apigateway": "running"
+  },
+  "docker": "NAME                    IMAGE                          COMMAND                  SERVICE      CREATED         STATUS                   PORTS\niceibank-localstack-1   localstack/localstack:latest   \"docker-entrypoint.sh\"   localstack   5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:4566->4566/tcp"
+}

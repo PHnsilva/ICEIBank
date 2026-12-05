@@ -6,6 +6,23 @@ import 'package:http/testing.dart';
 import 'package:iceibank_mobile/api.dart';
 
 void main() {
+  test('transferência abortada preserva sessão e mostra identificador', () async {
+    final api = IceiBankApi('127.0.0.1', client: MockClient((pedido) async {
+      if (pedido.url.path == '/auth/login') {
+        return http.Response('{"access_token":"teste"}', 200);
+      }
+      return http.Response('{"detail":"Transferencia abortada.","txId":"tx-abort","resultado":"ABORT"}', 422);
+    }));
+    addTearDown(api.fechar);
+    await api.entrar('aluno', 'senha');
+    await expectLater(
+      api.transferir(0, 1, '10.00'),
+      throwsA(isA<ApiException>().having((erro) => erro.status, 'status', 422)
+          .having((erro) => erro.message, 'mensagem', contains('tx-abort'))),
+    );
+    expect(api.autenticado, isTrue);
+  });
+
   test(
     'login alterna agência e transferência usa a partição de origem',
     () async {

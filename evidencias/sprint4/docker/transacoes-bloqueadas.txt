@@ -1,0 +1,6 @@
+Get-Date
+04/12/2026 17:12:47
+{
+  "comando": "node agencia/transacoes.js (filtro TX_ID)",
+  "saida": "\n=== Agência 0 ===\n[participante] s4-20261204-171029-cenario-5 DEBITO conta=75087 valor=50.00 estado=PREPARADO\n\n=== Agência 1 ===\n[participante] s4-20261204-171029-cenario-5 CREDITO conta=75088 valor=50.00 estado=PREPARADO\n\n=== Agência 2 ===\nAgência indisponível\n"
+}

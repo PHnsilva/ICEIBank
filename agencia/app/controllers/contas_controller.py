@@ -25,7 +25,8 @@ def _estado(request: Request) -> EstadoAgencia:
 
 
 def _conta_saida(conta: Conta) -> ContaSaida:
-    return ContaSaida(id=conta.id, nome_aluno=conta.nome_aluno, saldo=conta.saldo)
+    return ContaSaida(id=conta.id, nome_aluno=conta.nome_aluno, saldo=conta.saldo,
+                      reservado=conta.reservado, disponivel=conta.disponivel)
 
 
 def _buscar_conta(estado: EstadoAgencia, id_conta: int) -> Conta:
@@ -39,6 +40,7 @@ def _snapshot(estado: EstadoAgencia, conta: Conta) -> ContaComVetor:
     return ContaComVetor(
         id=conta.id, nome_aluno=conta.nome_aluno, saldo=conta.saldo,
         vetor_atual=estado.relogio.valor, versao_agencia=estado.versao,
+        reservado=conta.reservado, disponivel=conta.disponivel,
     )
 
 
@@ -47,8 +49,8 @@ def _movimentar(
     *, operacao_id: UUID | None = None, offline: bool = False,
 ):
     valor = valor.quantize(CENTAVOS)
-    if tipo == "SAQUE" and conta.saldo < valor:
-        raise HTTPException(400, "Saldo insuficiente para realizar o saque.")
+    if tipo == "SAQUE" and conta.disponivel < valor:
+        raise HTTPException(422, "Saldo disponível insuficiente para realizar o saque.")
     saldo = conta.saldo + valor if tipo == "DEPOSITO" else conta.saldo - valor
     detalhes = {"idConta": conta.id, "valor": formatar_moeda(valor), "saldo": formatar_moeda(saldo)}
     if offline:
@@ -56,8 +58,8 @@ def _movimentar(
         if operacao_id is not None:
             detalhes["operacaoId"] = str(operacao_id)
     timestamp = estado.relogio.evento_local()
-    estado.registro.registrar("SINCRONIZACAO_OFFLINE" if offline else tipo, timestamp, detalhes)
     conta.saldo = saldo
+    return "SINCRONIZACAO_OFFLINE" if offline else tipo, timestamp, detalhes
 
 
 def _detalhes_conta(conta: Conta) -> dict[str, int | str]:
@@ -113,6 +115,7 @@ async def criar_conta(dados: CriacaoConta, request: Request) -> ContaSaida:
             saldo=dados.saldo_inicial.quantize(CENTAVOS),
         )
         estado.contas[conta.id] = conta
+        estado.salvar()
         timestamp = estado.relogio.evento_local()
         estado.registro.registrar("CRIAR_CONTA", timestamp, _detalhes_conta(conta))
         return _conta_saida(conta)
@@ -136,7 +139,9 @@ async def depositar(
     estado = _estado(request)
     async with estado.lock:
         conta = _buscar_conta(estado, id_conta)
-        _movimentar(estado, conta, "DEPOSITO", operacao.valor)
+        evento = _movimentar(estado, conta, "DEPOSITO", operacao.valor)
+        estado.salvar()
+        estado.registro.registrar(*evento)
         return _conta_saida(conta)
 
 
@@ -150,7 +155,9 @@ async def sacar(
     estado = _estado(request)
     async with estado.lock:
         conta = _buscar_conta(estado, id_conta)
-        _movimentar(estado, conta, "SAQUE", operacao.valor)
+        evento = _movimentar(estado, conta, "SAQUE", operacao.valor)
+        estado.salvar()
+        estado.registro.registrar(*evento)
         return _conta_saida(conta)
 
 
@@ -184,8 +191,10 @@ async def sincronizar(
                 "contaAtual": snapshot.model_dump(mode="json", by_alias=True),
             })
 
-        _movimentar(estado, conta, operacao.tipo, operacao.valor, operacao_id=operacao.operacao_id, offline=True)
+        evento = _movimentar(estado, conta, operacao.tipo, operacao.valor, operacao_id=operacao.operacao_id, offline=True)
         resultado = _snapshot(estado, conta)
         if chave is not None:
             estado.sincronizacoes[chave] = operacao, resultado
+        estado.salvar()
+        estado.registro.registrar(*evento)
         return resultado

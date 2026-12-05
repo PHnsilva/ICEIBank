@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+agencia/data/
+serverless/build/
 agencia/data/*.jsonl
 agencia/data/eleicao-agencia-*.json
 agencia/data/eleicao-agencia-*.tmp

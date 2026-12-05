@@ -1,0 +1,20 @@
+Get-Date
+01/12/2026 11:20:09
+{
+  "idOrigem": 0,
+  "idDestino": 1,
+  "valor": "999.00",
+  "txId": "insuficiente",
+  "coordenador": 2,
+  "resultado": "ABORT",
+  "estado": "CONCLUIDA",
+  "status": "abortada",
+  "pendentesDeConfirmacao": [],
+  "motivos": [
+    "Saldo disponível insuficiente."
+  ],
+  "mensagem": "Transferência abortada.",
+  "saldoOrigem": "90.00",
+  "saldoDestino": "110.00",
+  "detail": "Saldo disponível insuficiente."
+}

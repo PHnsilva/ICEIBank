@@ -1,0 +1,100 @@
+Get-Date
+04/12/2026 17:20:16
+{
+  "transferencia": {
+    "idOrigem": 76740,
+    "idDestino": 76741,
+    "valor": "10.00",
+    "txId": "s4-20261204-171940-nuvem-commit",
+    "coordenador": 2,
+    "resultado": "COMMIT",
+    "estado": "CONCLUIDA",
+    "status": "concluida",
+    "pendentesDeConfirmacao": [],
+    "motivos": [],
+    "mensagem": "Transferência concluída pelo 2PC.",
+    "saldoOrigem": "90.00",
+    "saldoDestino": "110.00"
+  },
+  "evento": {
+    "coordenador": 2,
+    "idDestino": 76741,
+    "idOrigem": 76740,
+    "resultado": "COMMIT",
+    "txId": "s4-20261204-171940-nuvem-commit",
+    "valor": "10.00"
+  },
+  "indice": {
+    "bucket": {
+      "S": "iceibank-comprovantes"
+    },
+    "chave": {
+      "S": "comprovantes/s4-20261204-171940-nuvem-commit.json"
+    },
+    "resultado": {
+      "S": "COMMIT"
+    },
+    "sha256": {
+      "S": "1bab60b34ba8e58ef283be26dfa116ea8e553081f1a9fd8655f8e41a1db4e6c0"
+    },
+    "txId": {
+      "S": "s4-20261204-171940-nuvem-commit"
+    }
+  },
+  "etag": "\"5f71ac3a8d86f4f85f87d98da81cc4d0\"",
+  "alteradoEm": "2026-12-04T20:20:13+00:00",
+  "contas": {
+    "76740": {
+      "id": 76740,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "90.00",
+      "reservado": "0.00",
+      "disponivel": "90.00",
+      "vetorAtual": [
+        13,
+        7,
+        20
+      ],
+      "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+    },
+    "76741": {
+      "id": 76741,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "110.00",
+      "reservado": "0.00",
+      "disponivel": "110.00",
+      "vetorAtual": [
+        13,
+        10,
+        22
+      ],
+      "versaoAgencia": "ffe55bd1-1d0a-4bc8-9491-cc994c20b206"
+    },
+    "76742": {
+      "id": 76742,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        13,
+        10,
+        24
+      ],
+      "versaoAgencia": "b78002b4-cb2c-4efb-a6bc-ff7b7c9bbc7c"
+    },
+    "76743": {
+      "id": 76743,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        13,
+        7,
+        20
+      ],
+      "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+    }
+  }
+}

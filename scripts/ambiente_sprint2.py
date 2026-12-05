@@ -57,7 +57,7 @@ class AmbienteSprint2:
             url = urlunsplit(parsed._replace(path="/" + self.vhost))
         self.url = url
         self.env = {**os.environ, "RABBITMQ_URL": url,
-                    "JWT_SECRET": secrets.token_urlsafe(48), "AGENCIAS_JWT_SECRET": secrets.token_urlsafe(48),
+                    "JWT_SECRET": secrets.token_urlsafe(48), "TOKEN_INTERNO": secrets.token_urlsafe(48), "AGENCIAS_JWT_SECRET": secrets.token_urlsafe(48),
                     "LOGIN_USUARIO": "aluno", "LOGIN_SENHA_HASH": PasswordHash.recommended().hash("senha-e2e"),
                     "JWT_TTL_SECONDS": "900", "PYTHONIOENCODING": "utf-8"}
         self.processos = {}

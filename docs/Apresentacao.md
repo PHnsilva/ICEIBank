@@ -13,13 +13,13 @@ python -m scripts.preparar_apresentacao --flutter /caminho/flutter/bin/flutter
 python -m playwright install chromium ffmpeg
 ```
 
-O preparador instala `requirements-demo.txt`, cria duas worktrees em `.local/sprints/` e compila o Flutter Web para usar `127.0.0.1` como host das agências. Os recursos do renderizador Web são incluídos no build, sem depender de CDN durante a demonstração. O modo automatizado do SDK (`BOT=true`, `CI=true`) desativa sua sondagem de metadados de infraestrutura.
+O preparador instala `requirements-demo.txt`, cria três worktrees em `.local/sprints/` e compila o Flutter Web para usar `127.0.0.1` como host das agências. Os recursos do renderizador Web são incluídos no build, sem depender de CDN durante a demonstração. O modo automatizado do SDK (`BOT=true`, `CI=true`) desativa sua sondagem de metadados de infraestrutura.
 
 | Sprint | Código executado | Transporte e relógio |
 | --- | --- | --- |
 | 1 | `21cfea62f23c6035d418556eb10fc3a6cde4bb25` | Crédito remoto HTTP; Lamport |
 | 2 | `0d03c61cd96c17722eba6111cd0be8eca52ce938` | RabbitMQ; vetores |
-| 3 | Checkout atual | RabbitMQ; vetores; Bully; Flutter offline |
+| 3 | Snapshot histórico preparado em .local/sprints/3 | RabbitMQ; vetores; Bully; Flutter offline |
 
 ## Rodar para apresentar ao vivo
 

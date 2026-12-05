@@ -423,3 +423,176 @@ usa 1,5 s e 0,5 s, com captura em
 Foi utilizado **Codex (OpenAI)** na implementação, nos testes, na documentação
 e na preparação das capturas. Antes da entrega, o autor deve revisar as
 decisões e estar preparado para explicar a eleição e a fila offline.
+
+## Sprint 4
+
+### 5.10 · Persistência e containers
+
+1. O temporário impede que o arquivo definitivo fique com metade de um JSON.
+   O código escreve, faz flush e fsync e usa os.replace. No Linux também
+   sincroniza o diretório. Se a escrita falhar, o estado em memória volta ao
+   snapshot confirmado. Um teste injeta OSError e verifica o saldo preservado.
+2. Sem volume, recriar um container perderia contas, reservas e promessas.
+   Um participante que esquecesse SIM poderia liberar dinheiro já prometido
+   ou rejeitar uma decisão válida. O Compose monta um volume por agência.
+   docker compose restart agencia-0 preservou conta e saldo no volume.
+   Os cenários 2 a 4 confirmaram reinício automático, com RestartCount=1.
+3. O vetor reinicia como previsto pelo roteiro. Se o log antigo chegou a
+   [20,4,7], o primeiro evento da nova instância pode ser [1,0,0], embora
+   seja posterior em tempo real. É possível persistir o vetor junto do estado
+   e restaurá-lo antes de emitir eventos, ou acrescentar uma época ao relógio.
+   O campo versaoAgencia muda no reinício e protege a base offline. Ele não
+   converte o log inteiro em uma sequência causal contínua entre processos.
+4. O token impede chamadas internas sem o segredo, mas seu portador pode
+   enviar decisões a qualquer agência. A comparação usa tempo constante.
+   Uma rede privada, TLS mútuo e identidades com permissões por serviço
+   ofereceriam proteção mais forte. O ambiente didático publica portas
+   somente no loopback.
+
+### 6.6 · Participante
+
+1. SIM é uma promessa. Persistir antes da resposta garante que uma queda não
+   faça a agência esquecer o dinheiro reservado. Se a resposta precedesse
+   a escrita, a coordenadora poderia decidir COMMIT após uma promessa perdida.
+2. A repetição devolve o voto ou confirma o resultado existente. A chave
+   inclui txId e tipo da operação. Conta, reserva e estado final são gravados
+   juntos. Os testes repetem preparação, decisão e pedido público, inclusive
+   depois de reiniciar a instância, e verificam aplicação única.
+3. Depois de SIM, timeout só informa que a resposta não chegou. A decisão
+   pode ser COMMIT e estar em entrega a outra participante. O participante
+   consulta sua coordenadora original e mantém a reserva enquanto tem dúvida.
+4. A reserva reduz disponível sem alterar saldo na votação. Sem ela, duas
+   transferências poderiam votar SIM usando o mesmo dinheiro. Os testes
+   reservam R$ 80,00, recusam outro débito equivalente e um saque de R$ 30,00.
+   O ensaio concorrente envia dois débitos de R$ 60,00 e somente um conclui.
+
+### 7.4 · Coordenadora
+
+1. Uma decisão gravada pode ser reenviada após a queda. Comunicar antes de
+   gravar permitiria que uma agência aplicasse COMMIT e a coordenadora
+   voltasse sem saber o que havia decidido.
+2. PREPARANDO sem decisão não pode ter produzido um COMMIT válido. Na
+   recuperação, o aborto presumido preserva essa regra. Presumir COMMIT
+   poderia confirmar um pedido para o qual uma participante recusou o voto.
+3. Coordenadora e participante podem ser o mesmo processo. A implementação
+   libera o lock de estado antes das chamadas HTTP e faz as operações locais
+   pelas mesmas rotas internas. O teste local usa débito e crédito na Agência 0
+   e verifica que ambas as participações são aplicadas juntas no snapshot.
+4. O débito seguido de publicação do Sprint 2 deixava uma janela de perda do
+   crédito. No Sprint 4, uma decisão única é gravada e entregue repetidamente.
+   O custo inclui mais mensagens, fsync, reservas e espera pela coordenadora.
+   Durante o bloqueio, a disponibilidade é reduzida.
+
+### Parte D · Registro dos cenários observados
+
+Os ensaios abaixo foram executados com três agências Python em containers,
+RabbitMQ em Docker, volumes e restart: on-failure. O script
+verificar_docker_sprint4.py registrou os reinícios automáticos. Os dados
+estão em evidencias/sprint4/docker/cenarios.json, com logs vetoriais da mesma
+execução. As capturas da raiz incluem Get-Date em um console PowerShell real.
+
+A soma inicial foi R$ 400,00 em quatro contas. Antes dos cenários foi realizada
+uma transferência de R$ 10,00, deixando origem com R$ 90,00 e destino com
+R$ 110,00. A soma e as reservas são verificadas depois da estabilização.
+
+| Cenário | Ação e expectativa | Resultado observado |
+| --- | --- | --- |
+| 1 | Parar a Agência 1 antes da fase 1. Esperar ABORT por timeout. | HTTP 422 com ABORT. Depois do retorno, as confirmações completaram. Saldos R$ 90,00 e R$ 110,00, sem reserva presa. |
+| 2 | Participante 0 cai após gravar SIM e antes da resposta. Esperar ABORT e resolução após retorno. | A promessa persistiu. O coordenador abortou, o processo voltou e liberou a reserva. Saldos preservados. |
+| 3 | Coordenadora 2 cai antes de decidir. Esperar aborto presumido. | A API retornou 503. A recuperação registrou 2PC_ABORTO_PRESUMIDO, entregou ABORT e liberou as reservas. |
+| 4 | Coordenadora 2 cai após gravar COMMIT. Esperar conclusão após retorno. | A API retornou 503. O COMMIT durável foi entregue depois do reinício. Origem R$ 80,00, destino R$ 120,00. |
+| 5 | Manter a coordenadora parada antes da decisão. Esperar bloqueio e saque recusado. | Reserva de R$ 50,00, saldo R$ 80,00 e disponível R$ 30,00. Saque de todo o saldo retornou 422. Após retorno, ABORT liberou os R$ 50,00. |
+
+Os logs incluem 2PC_VOTO_SIM, 2PC_DECISAO_ABORT, 2PC_RESOLVIDA_POR_CONSULTA,
+2PC_ABORTO_PRESUMIDO, 2PC_CONCLUIDA e
+2PC_BLOQUEADA_AGUARDANDO_COORDENADOR, conforme o cenário.
+Um ensaio adicional derrubou o participante antes de aplicar uma decisão
+COMMIT e verificou sua recuperação por reentrega.
+
+A soma de R$ 400,00 e a ausência de reservas foram verificadas ao final de cada
+cenário. O estado em entrega não oferece uma consulta atômica das duas agências.
+Ler origem e destino em momentos diferentes pode mostrar um débito antes do
+crédito durante a conclusão. Essa limitação foi registrada explicitamente.
+
+### 8.7 · Falhas
+
+1. SIM promete obedecer à decisão e não exige COMMIT. A coordenadora pode
+   abortar por um voto perdido. A participante descobre ABORT por consulta
+   ou reentrega e libera sua promessa, preservando a consistência.
+2. O bloqueio afeta liveness. A participante preserva safety mantendo a
+   reserva e evitando decidir sem conhecer o resultado durável.
+3. Um erro de comunicação deixa a conclusão incerta. A API inclui txId e a
+   coordenadora conhecida na resposta 503. O cliente pode consultar
+   GET /transferencias/{txId} ou a API de comprovantes, validada pela segunda Lambda.
+   A interface orienta consultar antes de repetir. Repetir o mesmo txId na
+   mesma coordenadora preserva o resultado e rejeita alteração do pedido.
+4. A líder nova coordena pedidos novos. As participações antigas guardam o
+   identificador da coordenadora original e perguntam a ela. A recuperação
+   ocorre no disco da agência original. Para transferir essa responsabilidade
+   a outra líder seria necessário replicar o log de decisões com um protocolo
+   que preservasse uma decisão única.
+
+### 9.3 · Observabilidade
+
+1. O crescimento exige retenção. Arquivaria resultados finais após confirmação
+   de todos e um prazo que cubra repetições de clientes e mensagens antigas.
+   Um registro mínimo do resultado ou uma época continuaria disponível.
+   Apagar um COMMIT e responder ABORT por desconhecimento depois disso seria
+   perigoso para participantes atrasados.
+2. O vetor evidencia que o recebimento de uma promessa ou decisão depende
+   de um envio anterior mesmo quando os relógios físicos divergem. Ajuda a
+   distinguir concorrência e reentrega de uma inversão aparente causada
+   pelo horário de parede. O reinício do vetor permanece uma limitação conhecida.
+
+### 10.4 · Nuvem e serverless
+
+1. gerar-comprovante usa IfNoneMatch no S3 e attribute_not_exists no DynamoDB.
+   Em duplicatas confere o hash do comprovante. Uma queda após publicar SNS e
+   antes de marcar a outbox pode entregar novamente a mesma transação.
+   Além dos testes de contrato, o runtime real da Lambda no LocalStack
+   recebeu uma duplicata e preservou ETag, data de alteração e índice.
+2. batchItemFailures identifica somente as mensagens que falharam.
+   ReportBatchItemFailures está habilitado no mapeamento SQS. Lançar uma
+   exceção para todo o lote poderia repetir mensagens já processadas.
+3. Foi implementada a outbox como funcionalidade adicional. O registro da
+   coordenação inclui a decisão e publicadoNuvem=false no mesmo snapshot.
+   Uma tarefa separada publica com timeout curto e marca após confirmação.
+   A recuperação também encontra eventos pendentes. A Lambda idempotente
+   trata a possível duplicação quando a coordenadora cai após o envio.
+4. Os containers mantêm processos, disco e tarefas periódicas de recuperação.
+   Serverless facilita disparo por fila e processamento independente do
+   comprovante, mas acrescenta limites de duração, partida e reentregas.
+   O 2PC depende de promessas e resolução de dúvida por tempo indeterminado,
+   incompatíveis com confiar apenas na memória de uma invocação Lambda.
+5. IAM, latência, limites, concorrência e cobrança reais podem divergir do
+   emulador. O fluxo completo foi executado no LocalStack Hobby: decisão
+   publicada no SNS, entrega SQS, Lambda e gravações S3/DynamoDB. A segunda
+   Lambda retornou 200 para o comprovante e 404 para txId ausente. Também foi
+   conferida falha parcial com batchItemFailures no runtime real.
+
+### Funcionalidade adicional e transparência
+
+A funcionalidade adicional é a outbox durável descrita acima. O teste
+test_outbox_reenvia_apos_falha_e_reinicio verifica falha, retorno e publicação
+única após confirmação. No ensaio integrado, o LocalStack foi realmente parado;
+a transferência concluiu com COMMIT e publicadoNuvem=false. Após o retorno e
+a preparação dos recursos do emulador, a outbox publicou sozinha e o comprovante
+foi consultado pela API. A evidência adicional é outbox-recuperada.png.
+
+A retomada do emulador Hobby também foi exercitada. Como o emulador pode
+perder sua projeção ao reiniciar, preparar_nuvem_sprint4 reconstrói comprovantes
+a partir das decisões duráveis, sem repetir movimentações. Na conferência final
+havia 40 decisões concluídas e 40 comprovantes, sem reservas nem publicações
+pendentes. A segunda preparação reenviou zero eventos.
+
+A regressão em Docker confirmou o fluxo web e Flutter Web, erro 422 visível,
+failover no painel, sincronização offline e conflito 409 com saldo real de
+R$ 64,00. O consumidor RabbitMQ recebeu duas mensagens com o mesmo identificador
+e aplicou um único crédito. JWT ausente, inválido e expirado retornou 401.
+
+Codex (OpenAI) apoiou implementação, revisão, testes, documentação e gravação.
+O autor deve revisar e compreender o protocolo antes da apresentação.
+O vídeo final mostra Docker, LocalStack e os clientes reais. O Flutter usa
+Flutter Web em viewport de celular. Os treze prints exigidos estão na raiz
+de evidencias/sprint4/. Os ensaios nativos anteriores foram preservados como
+histórico, separados da validação integrada.

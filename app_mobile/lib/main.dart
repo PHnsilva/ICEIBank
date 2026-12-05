@@ -309,6 +309,9 @@ class _PainelBancarioState extends State<PainelBancario>
             // A mensagem abaixo continua descrevendo a resposta do POST.
           }
         }
+        if (dados['status'] == 'pendente') {
+          return 'Transferência em confirmação. Transação ${dados['txId']}. Consulte o resultado antes de repetir.';
+        }
         return dados['status'] == 'publicada'
             ? 'Transferência publicada. Consulte a conta de destino para confirmar o crédito.'
             : 'Transferência concluída · Saldo de origem R\$ ${dados['saldoOrigem']}';

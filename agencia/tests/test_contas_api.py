@@ -39,6 +39,8 @@ def test_cria_e_consulta_conta_com_saldo_monetario_consistente(
         "id": 0,
         "nomeAluno": "Ana",
         "saldo": "100.00",
+        "reservado": "0.00",
+        "disponivel": "100.00",
     }
     consulta = cliente.get("/contas/0").json()
     assert consulta.pop("vetorAtual") == [1, 0, 0]
@@ -177,8 +179,8 @@ def test_rejeita_saque_com_saldo_insuficiente_sem_alterar_saldo(cliente: TestCli
 
     resposta = cliente.post("/contas/0/sacar", json={"valor": "10.01"})
 
-    assert resposta.status_code == 400
-    assert resposta.json()["detail"] == "Saldo insuficiente para realizar o saque."
+    assert resposta.status_code == 422
+    assert resposta.json()["detail"] == "Saldo disponível insuficiente para realizar o saque."
     assert cliente.get("/contas/0").json()["saldo"] == "10.00"
 
 

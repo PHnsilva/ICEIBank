@@ -13,7 +13,7 @@ def test_bully_respeita_prioridade_e_rejeita_mensagem_sem_jwt(tmp_path):
         caminho = "/bully/eleicao"
         assert cliente.post(caminho, json=voto).status_code == 401
         resposta = cliente.post(caminho, json=voto, headers={
-            "Authorization": "Bearer " + token_agencia(ConfiguracaoAuth.do_ambiente(), 0, 1, caminho, voto),
+            "x-token-interno": app.state.token_interno,
         })
         assert resposta.status_code == 200
 

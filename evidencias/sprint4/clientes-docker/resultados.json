@@ -1,0 +1,30 @@
+[
+  {
+    "nome": "continuidade-clientes",
+    "data": "2026-12-04 17:29:00",
+    "contasDoEnsaio": [
+      78123,
+      78124,
+      78125,
+      78126
+    ],
+    "dados": {
+      "web": "fluxo completo e 422",
+      "flutter": "fluxo completo, 422, failover, offline e 409",
+      "conflitoHttp": 409,
+      "contaFinal": {
+        "id": 78123,
+        "nomeAluno": "Cliente demonstração Sprint 4",
+        "saldo": "64.00",
+        "reservado": "0.00",
+        "disponivel": "64.00",
+        "vetorAtual": [
+          208,
+          90,
+          232
+        ],
+        "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+      }
+    }
+  }
+]

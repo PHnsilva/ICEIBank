@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSOES = {
     1: "21cfea62f23c6035d418556eb10fc3a6cde4bb25",
     2: "0d03c61cd96c17722eba6111cd0be8eca52ce938",
+    3: "3e176b67b563d749f9b9eef7703f8b6d947fc67d",
 }
 
 
@@ -40,7 +41,7 @@ def esperar(condicao, timeout=35):
 
 
 def fonte(sprint):
-    return ROOT if sprint == 3 else ROOT / ".local/sprints" / str(sprint)
+    return ROOT if sprint >= 4 else ROOT / ".local/sprints" / str(sprint)
 
 
 class Cluster:
@@ -57,6 +58,7 @@ class Cluster:
         self.env = {
             **os.environ,
             "JWT_SECRET": secrets.token_urlsafe(48),
+            "TOKEN_INTERNO": secrets.token_urlsafe(48),
             "AGENCIAS_JWT_SECRET": secrets.token_urlsafe(48),
             "LOGIN_USUARIO": "aluno",
             "LOGIN_SENHA_HASH": PasswordHash.recommended().hash("iceibank-sprint1"),
@@ -116,7 +118,7 @@ class Cluster:
             raise RuntimeError("Processo já iniciado.")
         log = (self.dados / f"servidor-{agencia}.log").open("a", encoding="utf-8")
         self.logs.append(log)
-        extra = ", ativar_eleicao=True" if self.sprint == 3 else ""
+        extra = ", ativar_eleicao=True" if self.sprint >= 3 else ""
         codigo = (
             "from pathlib import Path; import uvicorn; from agencia.app.main import criar_aplicacao; "
             f"app=criar_aplicacao({agencia},Path({str(self.dados)!r}){extra}); "

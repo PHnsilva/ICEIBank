@@ -34,7 +34,7 @@ def main() -> None:
 
     porta = porta_da_agencia(agencia_id)
     print(f"Iniciando Agência {agencia_id} em http://localhost:{porta}", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=porta)
+    uvicorn.run(app, host=os.environ.get("BIND_HOST", "127.0.0.1"), port=porta)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+Get-Date
+04/12/2026 17:11:06
+{
+  "rota": "/2pc/transacoes",
+  "http": 401,
+  "resposta": {
+    "detail": "Token interno ausente ou inválido."
+  }
+}

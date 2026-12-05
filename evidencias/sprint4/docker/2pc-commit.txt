@@ -1,0 +1,73 @@
+Get-Date
+04/12/2026 17:10:46
+{
+  "resposta": {
+    "idOrigem": 75087,
+    "idDestino": 75088,
+    "valor": "10.00",
+    "txId": "s4-20261204-171029-commit",
+    "coordenador": 2,
+    "resultado": "COMMIT",
+    "estado": "CONCLUIDA",
+    "status": "concluida",
+    "pendentesDeConfirmacao": [],
+    "motivos": [],
+    "mensagem": "Transferência concluída pelo 2PC.",
+    "saldoOrigem": "90.00",
+    "saldoDestino": "110.00"
+  },
+  "contas": {
+    "75087": {
+      "id": 75087,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "90.00",
+      "reservado": "0.00",
+      "disponivel": "90.00",
+      "vetorAtual": [
+        119,
+        163,
+        174
+      ],
+      "versaoAgencia": "46c6ae81-68ad-40cd-af23-c362b8bf541a"
+    },
+    "75088": {
+      "id": 75088,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "110.00",
+      "reservado": "0.00",
+      "disponivel": "110.00",
+      "vetorAtual": [
+        119,
+        166,
+        176
+      ],
+      "versaoAgencia": "3b7a3473-7994-4f50-bd2c-df7b58789bbc"
+    },
+    "75089": {
+      "id": 75089,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        119,
+        166,
+        178
+      ],
+      "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+    },
+    "75090": {
+      "id": 75090,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        119,
+        163,
+        174
+      ],
+      "versaoAgencia": "46c6ae81-68ad-40cd-af23-c362b8bf541a"
+    }
+  }
+}

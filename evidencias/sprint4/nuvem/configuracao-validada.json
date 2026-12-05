@@ -1,0 +1,10 @@
+{
+  "SNS_TOPIC_ARN": "arn:aws:sns:us-east-1:000000000000:iceibank-transferencias",
+  "API_COMPROVANTES": "http://localhost:4566/_aws/execute-api/kdn0elynos/local/comprovantes/",
+  "reconstrucao": {
+    "decisoesVerificadas": 40,
+    "eventosReenviados": 0,
+    "comprovantesAusentes": 0,
+    "saldosAlterados": false
+  }
+}

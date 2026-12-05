@@ -1,0 +1,6 @@
+Get-Date
+04/12/2026 17:10:37
+{
+  "comando": "docker compose ps",
+  "saida": "NAME                   IMAGE                   COMMAND                  SERVICE     CREATED         STATUS                   PORTS\niceibank-agencia-0-1   iceibank-agencia-0      \"python executar.py\"     agencia-0   5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:4078->4000/tcp\niceibank-agencia-1-1   iceibank-agencia-1      \"python executar.py\"     agencia-1   7 minutes ago   Up 7 minutes (healthy)   127.0.0.1:4079->4001/tcp\niceibank-agencia-2-1   iceibank-agencia-2      \"python executar.py\"     agencia-2   5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:4080->4002/tcp\niceibank-rabbitmq-1    rabbitmq:4-management   \"docker-entrypoint.s…\"   rabbitmq    7 minutes ago   Up 7 minutes (healthy)   127.0.0.1:15672->15672/tcp"
+}

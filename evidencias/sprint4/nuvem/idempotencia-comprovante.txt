@@ -1,0 +1,14 @@
+Get-Date
+04/12/2026 17:20:35
+{
+  "txId": "s4-20261204-171940-nuvem-commit",
+  "retornoDaLambda": {
+    "batchItemFailures": [
+      {
+        "itemIdentifier": "invalida"
+      }
+    ]
+  },
+  "objetoEIndiceInalterados": true,
+  "etag": "\"5f71ac3a8d86f4f85f87d98da81cc4d0\""
+}

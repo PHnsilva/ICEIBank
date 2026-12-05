@@ -12,7 +12,7 @@ from scripts.ambiente_apresentacao import ROOT, Cluster, fonte, servidor_flutter
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("sprint", type=int, choices=[1, 2, 3])
-    p.add_argument("--flutter-web", type=Path, default=ROOT / "app_mobile/build/web")
+    p.add_argument("--flutter-web", type=Path, default=fonte(3) / "app_mobile/build/web")
     args = p.parse_args()
     if not fonte(args.sprint).exists():
         p.error("Execute python -m scripts.preparar_apresentacao primeiro.")

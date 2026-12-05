@@ -22,6 +22,28 @@ class RegistroEventos:
         self._caminho = self._diretorio_dados / f"eventos-agencia-{agencia_id}.jsonl"
         self._lock = Lock()
         self._historicos: dict[int, list[dict[str, Any]]] = {}
+        if self._caminho.exists():
+            linhas = self._caminho.read_bytes().splitlines(keepends=True)
+            valido = 0
+            for indice, linha in enumerate(linhas):
+                try:
+                    if linha.strip():
+                        self._indexar(json.loads(linha))
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    if indice != len(linhas) - 1 or linha.endswith(b"\n"):
+                        raise
+                    # Preservar o fragmento para inspeção antes de reparar a cauda.
+                    from uuid import uuid4
+                    backup = self._caminho.with_name(self._caminho.name + "." + uuid4().hex + ".incompleto")
+                    backup.write_bytes(linha)
+                    with self._caminho.open("r+b") as arquivo:
+                        arquivo.truncate(valido)
+                    break
+                valido += len(linha)
+            else:
+                if linhas and not linhas[-1].endswith(b"\n"):
+                    with self._caminho.open("ab") as arquivo:
+                        arquivo.write(b"\n")
 
     @property
     def caminho(self) -> Path:
@@ -48,19 +70,21 @@ class RegistroEventos:
             self._diretorio_dados.mkdir(parents=True, exist_ok=True)
             with self._caminho.open("a", encoding="utf-8", newline="\n") as arquivo:
                 arquivo.write(f"{linha}\n")
-            # Indexa somente a conta efetivamente afetada por este evento.
-            campo = {
-                "TRANSFERENCIA_DEBITO": "idOrigem",
-                "TRANSFERENCIA_CREDITO": "idDestino",
-                "TRANSFERENCIA_CREDITO_REMOTO": "idDestino",
-                "TRANSFERENCIA_FALHOU": "idOrigem",
-            }.get(tipo, "idConta")
-            id_conta = evento["detalhes"].get(campo)
-            if type(id_conta) is int:
-                self._historicos.setdefault(id_conta, []).append(deepcopy(evento))
+            self._indexar(evento)
 
         print(linha, flush=True)
         return evento
+
+    def _indexar(self, evento):
+        campo = {
+            "TRANSFERENCIA_DEBITO": "idOrigem",
+            "TRANSFERENCIA_CREDITO": "idDestino",
+            "TRANSFERENCIA_CREDITO_REMOTO": "idDestino",
+            "TRANSFERENCIA_FALHOU": "idOrigem",
+        }.get(evento["tipo"], "idConta")
+        conta = evento["detalhes"].get(campo)
+        if type(conta) is int:
+            self._historicos.setdefault(conta, []).append(deepcopy(evento))
 
     def historico(self, id_conta: int, offset: int = 0, limite: int = 50) -> tuple[list[dict[str, Any]], int]:
         """Snapshot paginado do processo atual; logs de processos antigos não são saldos atuais."""

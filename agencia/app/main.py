@@ -1,6 +1,7 @@
 """Ponto de composição da aplicação FastAPI."""
 
 import asyncio
+import os
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,12 @@ from .services.registro_eventos import RegistroEventos
 from .services.relogio_vetorial import RelogioVetorial
 from .services.mensageria import MensageriaRabbitMQ
 from .services.creditos import processar_credito
-from .services.eleicao import Eleicao
+from .services.eleicao import Eleicao, _segundos_configurados
+from .services.cliente_interno import ClienteInterno
+from .services.coordenador import Coordenador
+from .services.participante import Participante
+from .services.eventos_nuvem import EventosNuvem
+from .controllers.protocolo_controller import router as protocolo_router
 
 
 def _mensagem_validacao(tipo: str) -> str:
@@ -51,27 +57,34 @@ def criar_aplicacao(
 ) -> FastAPI:
     """Cria uma aplicação isolada para a agência informada."""
     agencia_id = validar_agencia_id(agencia_id)
+    diretorio_dados = diretorio_dados or (Path(os.environ["DATA_DIR"]) if os.environ.get("DATA_DIR") else None)
     broker = mensageria if mensageria is not None else MensageriaRabbitMQ.do_ambiente()
 
     @asynccontextmanager
     async def lifespan(app):
+        tarefas = []
         try:
+            app.state.coordenador.recuperar()
             await broker.iniciar(agencia_id, lambda corpo: processar_credito(app.state.estado_agencia, corpo))
-            tarefa = asyncio.create_task(app.state.eleicao.executar()) if ativar_eleicao else None
-            try:
-                yield
-            finally:
-                if tarefa is not None:
-                    tarefa.cancel()
-                    with suppress(asyncio.CancelledError):
-                        await tarefa
+            rotinas = [app.state.participante.executar(), app.state.coordenador.executar(),
+                       app.state.eventos_nuvem.executar()]
+            if ativar_eleicao:
+                rotinas.append(app.state.eleicao.executar())
+            tarefas = [asyncio.create_task(rotina) for rotina in rotinas]
+            yield
         finally:
+            for tarefa in tarefas:
+                tarefa.cancel()
+            for tarefa in tarefas:
+                with suppress(asyncio.CancelledError):
+                    await tarefa
+            await app.state.cliente_interno.fechar()
             await broker.fechar()
 
     app = FastAPI(
         title=f"ICEIBank — Agência {agencia_id}",
-        version="0.3.0",
-        description="Sistema bancário distribuído acadêmico — Sprint 3.",
+        version="0.4.0",
+        description="Sistema bancário distribuído acadêmico — Sprint 4.",
         lifespan=lifespan,
     )
     app.state.auth = ConfiguracaoAuth.do_ambiente()
@@ -80,7 +93,7 @@ def criar_aplicacao(
         CORSMiddleware,
         allow_origins=[
             *URLS_AGENCIAS,
-            *[f"http://127.0.0.1:{p}" for p in PORTAS_AGENCIAS],
+            *[url.replace("localhost", "127.0.0.1") for url in URLS_AGENCIAS],
             "http://localhost:8080",
             "http://127.0.0.1:8080",
         ],
@@ -91,9 +104,26 @@ def criar_aplicacao(
         relogio=RelogioVetorial(agencia_id),
         registro=RegistroEventos(agencia_id, diretorio_dados),
     )
-    if ativar_eleicao:
-        app.state.eleicao = Eleicao(app.state.estado_agencia, app.state.auth)
-        app.include_router(eleicao_router)
+    token = os.environ.get("TOKEN_INTERNO", "")
+    if len(token) < 32:
+        raise ValueError("Configure TOKEN_INTERNO com pelo menos 32 caracteres.")
+    app.state.token_interno = token
+    estado = app.state.estado_agencia
+    timeout = _segundos_configurados("TIMEOUT_2PC_SEGUNDOS", 2)
+    app.state.cliente_interno = ClienteInterno(token, timeout)
+    app.state.eleicao = Eleicao(estado, app.state.auth, token)
+    app.state.coordenador = Coordenador(estado, app.state.cliente_interno, timeout,
+        _segundos_configurados("REENTREGA_2PC_SEGUNDOS", 3))
+    app.state.participante = Participante(estado, app.state.cliente_interno,
+        _segundos_configurados("RESOLUCAO_2PC_SEGUNDOS", 3))
+    app.state.eventos_nuvem = EventosNuvem(estado)
+    app.include_router(eleicao_router)
+    app.include_router(protocolo_router)
+
+    @app.get("/saude", tags=["saude"])
+    async def saude():
+        return {"status": "ok", "agencia": agencia_id, "lider": app.state.eleicao.lider}
+
 
     @app.exception_handler(RequestValidationError)
     async def tratar_erro_validacao(

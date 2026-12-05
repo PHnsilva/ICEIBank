@@ -1,0 +1,93 @@
+name: iceibank
+x-agencia: &agencia
+  build: ./agencia
+  environment: &comum
+    PORTA_BASE: "4000"
+    PORTA_PUBLICA_BASE: "4078"
+    AGENCIAS_HOSTS: agencia-0,agencia-1,agencia-2
+    DATA_DIR: /dados
+    BIND_HOST: 0.0.0.0
+    TOKEN_INTERNO: ${TOKEN_INTERNO:?configure TOKEN_INTERNO}
+    JWT_SECRET: ${JWT_SECRET:?configure JWT_SECRET}
+    AGENCIAS_JWT_SECRET: ${AGENCIAS_JWT_SECRET:?configure AGENCIAS_JWT_SECRET}
+    JWT_TTL_SECONDS: ${JWT_TTL_SECONDS:-900}
+    LOGIN_USUARIO: ${LOGIN_USUARIO:?configure LOGIN_USUARIO}
+    LOGIN_SENHA_HASH: ${LOGIN_SENHA_HASH:?configure LOGIN_SENHA_HASH}
+    RABBITMQ_URL: amqp://iceibank:${RABBITMQ_PASSWORD:?configure RABBITMQ_PASSWORD}@rabbitmq:5672/
+    AWS_ENDPOINT_URL: http://localstack:4566
+    AWS_REGION: us-east-1
+    SNS_TOPIC_ARN: ${SNS_TOPIC_ARN:-}
+    TIMEOUT_2PC_SEGUNDOS: ${TIMEOUT_2PC_SEGUNDOS:-2}
+    REENTREGA_2PC_SEGUNDOS: ${REENTREGA_2PC_SEGUNDOS:-3}
+    RESOLUCAO_2PC_SEGUNDOS: ${RESOLUCAO_2PC_SEGUNDOS:-3}
+  restart: on-failure
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+str(4000+int(os.environ['AGENCIA_ID']))+'/saude', timeout=2)"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+    start_period: 10s
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: iceibank
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?configure RABBITMQ_PASSWORD}
+    volumes: [mensagens:/var/lib/rabbitmq]
+    ports: ["127.0.0.1:15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: on-failure
+
+  agencia-0:
+    <<: *agencia
+    environment:
+      <<: *comum
+      AGENCIA_ID: "0"
+      FALHA_2PC: ${FALHA_2PC_0:-}
+    ports: ["127.0.0.1:4078:4000"]
+    volumes: [dados-0:/dados]
+
+  agencia-1:
+    <<: *agencia
+    environment:
+      <<: *comum
+      AGENCIA_ID: "1"
+      FALHA_2PC: ${FALHA_2PC_1:-}
+    ports: ["127.0.0.1:4079:4001"]
+    volumes: [dados-1:/dados]
+
+  agencia-2:
+    <<: *agencia
+    environment:
+      <<: *comum
+      AGENCIA_ID: "2"
+      FALHA_2PC: ${FALHA_2PC_2:-}
+    ports: ["127.0.0.1:4080:4002"]
+    volumes: [dados-2:/dados]
+
+  localstack:
+    profiles: [nuvem]
+    image: localstack/localstack:latest
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+      LAMBDA_DOCKER_NETWORK: iceibank_default
+      AWS_DEFAULT_REGION: us-east-1
+    ports: ["127.0.0.1:4566:4566"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./localstack:/scripts:ro
+      - ./serverless/build:/serverless:ro
+
+volumes:
+  dados-0:
+  dados-1:
+  dados-2:
+  mensagens:
