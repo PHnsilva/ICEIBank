@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "ICEIBank - Sprint 4",
+  "environment": "Implementado e validado localmente; PR para main",
+  "nodes": [
+    {
+      "id": "host",
+      "name": "Computador pessoal",
+      "technology": "Windows / WSL 2"
+    },
+    {
+      "id": "docker",
+      "parent": "host",
+      "name": "Docker Compose",
+      "technology": "Containers e volumes"
+    },
+    {
+      "id": "cloud",
+      "parent": "host",
+      "name": "LocalStack Hobby",
+      "technology": "Emulacao AWS local"
+    }
+  ],
+  "instances": [
+    {
+      "id": "agencias",
+      "parent": "docker",
+      "kind": "container",
+      "name": "Agencias 0, 1 e 2",
+      "technology": "Python / FastAPI",
+      "responsibility": "Bully e 2PC; lider coordena, participantes reservam e aplicam."
+    },
+    {
+      "id": "volumes",
+      "parent": "docker",
+      "kind": "container",
+      "name": "Tres volumes de estado",
+      "technology": "JSON atomico / fsync",
+      "responsibility": "Contas, reservas, votos, decisoes e outbox duraveis."
+    },
+    {
+      "id": "mq",
+      "parent": "docker",
+      "kind": "container",
+      "name": "RabbitMQ",
+      "technology": "Topic / filas duraveis",
+      "responsibility": "Mensageria mantida dos sprints anteriores."
+    },
+    {
+      "id": "fila",
+      "parent": "cloud",
+      "kind": "container",
+      "name": "SNS e SQS",
+      "responsibility": "Entrega eventos da outbox; SQS com DLQ."
+    },
+    {
+      "id": "lambda",
+      "parent": "cloud",
+      "kind": "container",
+      "name": "Gerar comprovante",
+      "technology": "Lambda Python",
+      "responsibility": "Processa SQS de forma idempotente."
+    },
+    {
+      "id": "dados",
+      "parent": "cloud",
+      "kind": "container",
+      "name": "S3 e DynamoDB",
+      "responsibility": "Objeto do comprovante e indice por txId."
+    },
+    {
+      "id": "api",
+      "parent": "cloud",
+      "kind": "container",
+      "name": "API de comprovantes",
+      "technology": "API Gateway / Lambda",
+      "responsibility": "Consulta por txId; respostas 200 e 404."
+    }
+  ],
+  "externals": [
+    {
+      "id": "clientes",
+      "name": "Web e Flutter",
+      "responsibility": "JWT; Flutter com cache, fila offline e conflitos 409."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "clientes",
+      "to": "agencias",
+      "label": "Operacoes e lideranca",
+      "technology": "HTTP / JWT"
+    },
+    {
+      "from": "agencias",
+      "to": "volumes",
+      "label": "Persiste promessas e decisoes"
+    },
+    {
+      "from": "agencias",
+      "to": "mq",
+      "label": "Consumidor legado"
+    },
+    {
+      "from": "agencias",
+      "to": "fila",
+      "label": "Outbox fora do caminho critico"
+    },
+    {
+      "from": "fila",
+      "to": "lambda",
+      "label": "Eventos e reentrega"
+    },
+    {
+      "from": "lambda",
+      "to": "dados",
+      "label": "Gravacao condicional"
+    },
+    {
+      "from": "clientes",
+      "to": "api",
+      "label": "Consulta txId"
+    },
+    {
+      "from": "api",
+      "to": "dados",
+      "label": "Leitura do comprovante"
+    }
+  ]
+}

@@ -23,9 +23,27 @@ class RegistroEventos:
         self._lock = Lock()
         self._historicos: dict[int, list[dict[str, Any]]] = {}
         if self._caminho.exists():
-            for linha in self._caminho.read_text(encoding="utf-8").splitlines():
-                if linha.strip():
-                    self._indexar(json.loads(linha))
+            linhas = self._caminho.read_bytes().splitlines(keepends=True)
+            valido = 0
+            for indice, linha in enumerate(linhas):
+                try:
+                    if linha.strip():
+                        self._indexar(json.loads(linha))
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    if indice != len(linhas) - 1 or linha.endswith(b"\n"):
+                        raise
+                    # Preservar o fragmento para inspeção antes de reparar a cauda.
+                    from uuid import uuid4
+                    backup = self._caminho.with_name(self._caminho.name + "." + uuid4().hex + ".incompleto")
+                    backup.write_bytes(linha)
+                    with self._caminho.open("r+b") as arquivo:
+                        arquivo.truncate(valido)
+                    break
+                valido += len(linha)
+            else:
+                if linhas and not linhas[-1].endswith(b"\n"):
+                    with self._caminho.open("ab") as arquivo:
+                        arquivo.write(b"\n")
 
     @property
     def caminho(self) -> Path:

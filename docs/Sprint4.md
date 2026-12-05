@@ -4,6 +4,11 @@ Entrega validada em 04/12/2026 com Docker Desktop 4.101.0, Docker Engine
 29.10.1, Compose 5.8.1, WSL 2.7.11 e LocalStack Hobby. Backend Python/FastAPI,
 três agências e RabbitMQ em containers, com volumes independentes.
 
+![Implantacao implementada](diagramas/implantacao-sprint4.png)
+
+Diagrama gerado pela ferramenta local diagramas 0.1.0; o JSON editavel esta
+na mesma pasta. Representa a implantacao local validada, sem AWS real.
+
 ## Preparação e execução no Windows
 
 Instale as dependências de requirements-demo.txt em Python 3.12 e tenha Docker

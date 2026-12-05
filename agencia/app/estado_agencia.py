@@ -70,7 +70,21 @@ class EstadoAgencia:
                 OperacaoPendente.model_validate(c["pedido"]), ContaComVetor.model_validate(c["resultado"]),
             ) for c in dados.get("sincronizacoes", [])
         }
-        self.coordenacoes = dados.get("coordenacoes", {})
+        # Coordenações podem estar aguardando HTTP: preservar suas referências.
+        def restaurar_em_lugar(atual, salvo):
+            if isinstance(atual, dict) and isinstance(salvo, dict):
+                for chave in list(atual):
+                    if chave not in salvo:
+                        del atual[chave]
+                for chave, valor in salvo.items():
+                    atual[chave] = restaurar_em_lugar(atual.get(chave), valor)
+                return atual
+            if isinstance(atual, list) and isinstance(salvo, list):
+                atual[:] = [restaurar_em_lugar(atual[i] if i < len(atual) else None, v)
+                            for i, v in enumerate(salvo)]
+                return atual
+            return salvo
+        restaurar_em_lugar(self.coordenacoes, dados.get("coordenacoes", {}))
         self.participacoes = dados.get("participacoes", {})
         self.decisoes = dados.get("decisoes", {})
         self.creditos_recebidos = set(dados.get("creditosRecebidos", []))
