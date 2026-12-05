@@ -1,0 +1,75 @@
+Get-Date
+04/12/2026 17:20:55
+{
+  "transferencia": {
+    "idOrigem": 76740,
+    "idDestino": 76741,
+    "valor": "1.00",
+    "txId": "s4-20261204-171940-nuvem-fora",
+    "coordenador": 2,
+    "resultado": "COMMIT",
+    "estado": "CONCLUIDA",
+    "status": "concluida",
+    "pendentesDeConfirmacao": [],
+    "motivos": [],
+    "mensagem": "Transferência concluída pelo 2PC.",
+    "saldoOrigem": "89.00",
+    "saldoDestino": "111.00"
+  },
+  "outboxPendente": true,
+  "docker": "NAME                    IMAGE                          COMMAND                  SERVICE      CREATED         STATUS                       PORTS\niceibank-localstack-1   localstack/localstack:latest   \"docker-entrypoint.sh\"   localstack   6 minutes ago   Exited (137) 6 seconds ago",
+  "contas": {
+    "76740": {
+      "id": 76740,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "89.00",
+      "reservado": "0.00",
+      "disponivel": "89.00",
+      "vetorAtual": [
+        19,
+        13,
+        31
+      ],
+      "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+    },
+    "76741": {
+      "id": 76741,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "111.00",
+      "reservado": "0.00",
+      "disponivel": "111.00",
+      "vetorAtual": [
+        19,
+        16,
+        33
+      ],
+      "versaoAgencia": "ffe55bd1-1d0a-4bc8-9491-cc994c20b206"
+    },
+    "76742": {
+      "id": 76742,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        19,
+        16,
+        36
+      ],
+      "versaoAgencia": "b78002b4-cb2c-4efb-a6bc-ff7b7c9bbc7c"
+    },
+    "76743": {
+      "id": 76743,
+      "nomeAluno": "Demonstração nuvem Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        19,
+        13,
+        31
+      ],
+      "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+    }
+  }
+}

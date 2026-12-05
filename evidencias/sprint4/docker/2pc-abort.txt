@@ -1,0 +1,76 @@
+Get-Date
+04/12/2026 17:11:15
+{
+  "resposta": {
+    "idOrigem": 75087,
+    "idDestino": 75088,
+    "valor": "999.00",
+    "txId": "s4-20261204-171029-insuficiente",
+    "coordenador": 2,
+    "resultado": "ABORT",
+    "estado": "CONCLUIDA",
+    "status": "abortada",
+    "pendentesDeConfirmacao": [],
+    "motivos": [
+      "Saldo disponível insuficiente."
+    ],
+    "mensagem": "Transferência abortada.",
+    "saldoOrigem": "90.00",
+    "saldoDestino": "110.00",
+    "detail": "Saldo disponível insuficiente."
+  },
+  "contas": {
+    "75087": {
+      "id": 75087,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "90.00",
+      "reservado": "0.00",
+      "disponivel": "90.00",
+      "vetorAtual": [
+        126,
+        174,
+        193
+      ],
+      "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+    },
+    "75088": {
+      "id": 75088,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "110.00",
+      "reservado": "0.00",
+      "disponivel": "110.00",
+      "vetorAtual": [
+        126,
+        177,
+        195
+      ],
+      "versaoAgencia": "3b7a3473-7994-4f50-bd2c-df7b58789bbc"
+    },
+    "75089": {
+      "id": 75089,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        126,
+        177,
+        197
+      ],
+      "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+    },
+    "75090": {
+      "id": 75090,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        126,
+        174,
+        193
+      ],
+      "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+    }
+  }
+}

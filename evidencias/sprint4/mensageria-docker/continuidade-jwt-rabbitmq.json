@@ -1,0 +1,29 @@
+{
+  "nome": "continuidade-jwt-rabbitmq",
+  "data": "2026-12-04 17:31:36",
+  "contasDoEnsaio": [
+    78878
+  ],
+  "dados": {
+    "jwtSemToken": 401,
+    "jwtInvalido": 401,
+    "jwtExpirado": 401,
+    "jwtValido": 200,
+    "mensagensEntregues": 2,
+    "creditosAplicados": 1,
+    "conta": {
+      "id": 78878,
+      "nomeAluno": "Teste consumidor legado",
+      "saldo": "107.50",
+      "reservado": "0.00",
+      "disponivel": "107.50",
+      "vetorAtual": [
+        7,
+        0,
+        7
+      ],
+      "versaoAgencia": "c83f8639-940c-473f-a91a-b8bbd1185660"
+    },
+    "observacao": "Teste isolado do consumidor legado; as transferências públicas continuam no 2PC."
+  }
+}

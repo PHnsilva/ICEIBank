@@ -1,0 +1,336 @@
+[
+  {
+    "nome": "localstack-saude",
+    "data": "2026-12-04 17:19:47",
+    "contasDoEnsaio": [
+      76740,
+      76741,
+      76742,
+      76743
+    ],
+    "dados": {
+      "servicos": {
+        "sns": "running",
+        "sqs": "running",
+        "lambda": "running",
+        "s3": "running",
+        "dynamodb": "running",
+        "apigateway": "running"
+      },
+      "docker": "NAME                    IMAGE                          COMMAND                  SERVICE      CREATED         STATUS                   PORTS\niceibank-localstack-1   localstack/localstack:latest   \"docker-entrypoint.sh\"   localstack   5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:4566->4566/tcp"
+    }
+  },
+  {
+    "nome": "comprovante-s3-dynamo",
+    "data": "2026-12-04 17:20:13",
+    "contasDoEnsaio": [
+      76740,
+      76741,
+      76742,
+      76743
+    ],
+    "dados": {
+      "transferencia": {
+        "idOrigem": 76740,
+        "idDestino": 76741,
+        "valor": "10.00",
+        "txId": "s4-20261204-171940-nuvem-commit",
+        "coordenador": 2,
+        "resultado": "COMMIT",
+        "estado": "CONCLUIDA",
+        "status": "concluida",
+        "pendentesDeConfirmacao": [],
+        "motivos": [],
+        "mensagem": "Transferência concluída pelo 2PC.",
+        "saldoOrigem": "90.00",
+        "saldoDestino": "110.00"
+      },
+      "evento": {
+        "coordenador": 2,
+        "idDestino": 76741,
+        "idOrigem": 76740,
+        "resultado": "COMMIT",
+        "txId": "s4-20261204-171940-nuvem-commit",
+        "valor": "10.00"
+      },
+      "indice": {
+        "bucket": {
+          "S": "iceibank-comprovantes"
+        },
+        "chave": {
+          "S": "comprovantes/s4-20261204-171940-nuvem-commit.json"
+        },
+        "resultado": {
+          "S": "COMMIT"
+        },
+        "sha256": {
+          "S": "1bab60b34ba8e58ef283be26dfa116ea8e553081f1a9fd8655f8e41a1db4e6c0"
+        },
+        "txId": {
+          "S": "s4-20261204-171940-nuvem-commit"
+        }
+      },
+      "etag": "\"5f71ac3a8d86f4f85f87d98da81cc4d0\"",
+      "alteradoEm": "2026-12-04T20:20:13+00:00",
+      "contas": {
+        "76740": {
+          "id": 76740,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "90.00",
+          "reservado": "0.00",
+          "disponivel": "90.00",
+          "vetorAtual": [
+            13,
+            7,
+            20
+          ],
+          "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+        },
+        "76741": {
+          "id": 76741,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "110.00",
+          "reservado": "0.00",
+          "disponivel": "110.00",
+          "vetorAtual": [
+            13,
+            10,
+            22
+          ],
+          "versaoAgencia": "ffe55bd1-1d0a-4bc8-9491-cc994c20b206"
+        },
+        "76742": {
+          "id": 76742,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            13,
+            10,
+            24
+          ],
+          "versaoAgencia": "b78002b4-cb2c-4efb-a6bc-ff7b7c9bbc7c"
+        },
+        "76743": {
+          "id": 76743,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            13,
+            7,
+            20
+          ],
+          "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+        }
+      }
+    }
+  },
+  {
+    "nome": "api-comprovante",
+    "data": "2026-12-04 17:20:24",
+    "contasDoEnsaio": [
+      76740,
+      76741,
+      76742,
+      76743
+    ],
+    "dados": {
+      "url": "http://127.0.0.1:4566/_aws/execute-api/qrbp8ipryl/local/comprovantes/s4-20261204-171940-nuvem-commit",
+      "http": 200,
+      "comprovante": {
+        "coordenador": 2,
+        "idDestino": 76741,
+        "idOrigem": 76740,
+        "resultado": "COMMIT",
+        "txId": "s4-20261204-171940-nuvem-commit",
+        "valor": "10.00"
+      },
+      "naoEncontradoHttp": 404
+    }
+  },
+  {
+    "nome": "idempotencia-comprovante",
+    "data": "2026-12-04 17:20:33",
+    "contasDoEnsaio": [
+      76740,
+      76741,
+      76742,
+      76743
+    ],
+    "dados": {
+      "txId": "s4-20261204-171940-nuvem-commit",
+      "retornoDaLambda": {
+        "batchItemFailures": [
+          {
+            "itemIdentifier": "invalida"
+          }
+        ]
+      },
+      "objetoEIndiceInalterados": true,
+      "etag": "\"5f71ac3a8d86f4f85f87d98da81cc4d0\""
+    }
+  },
+  {
+    "nome": "nuvem-fora-do-ar",
+    "data": "2026-12-04 17:20:52",
+    "contasDoEnsaio": [
+      76740,
+      76741,
+      76742,
+      76743
+    ],
+    "dados": {
+      "transferencia": {
+        "idOrigem": 76740,
+        "idDestino": 76741,
+        "valor": "1.00",
+        "txId": "s4-20261204-171940-nuvem-fora",
+        "coordenador": 2,
+        "resultado": "COMMIT",
+        "estado": "CONCLUIDA",
+        "status": "concluida",
+        "pendentesDeConfirmacao": [],
+        "motivos": [],
+        "mensagem": "Transferência concluída pelo 2PC.",
+        "saldoOrigem": "89.00",
+        "saldoDestino": "111.00"
+      },
+      "outboxPendente": true,
+      "docker": "NAME                    IMAGE                          COMMAND                  SERVICE      CREATED         STATUS                       PORTS\niceibank-localstack-1   localstack/localstack:latest   \"docker-entrypoint.sh\"   localstack   6 minutes ago   Exited (137) 6 seconds ago",
+      "contas": {
+        "76740": {
+          "id": 76740,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "89.00",
+          "reservado": "0.00",
+          "disponivel": "89.00",
+          "vetorAtual": [
+            19,
+            13,
+            31
+          ],
+          "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+        },
+        "76741": {
+          "id": 76741,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "111.00",
+          "reservado": "0.00",
+          "disponivel": "111.00",
+          "vetorAtual": [
+            19,
+            16,
+            33
+          ],
+          "versaoAgencia": "ffe55bd1-1d0a-4bc8-9491-cc994c20b206"
+        },
+        "76742": {
+          "id": 76742,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            19,
+            16,
+            36
+          ],
+          "versaoAgencia": "b78002b4-cb2c-4efb-a6bc-ff7b7c9bbc7c"
+        },
+        "76743": {
+          "id": 76743,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            19,
+            13,
+            31
+          ],
+          "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+        }
+      }
+    }
+  },
+  {
+    "nome": "outbox-recuperada",
+    "data": "2026-12-04 17:21:19",
+    "contasDoEnsaio": [
+      76740,
+      76741,
+      76742,
+      76743
+    ],
+    "dados": {
+      "txId": "s4-20261204-171940-nuvem-fora",
+      "publicacaoConfirmada": true,
+      "comprovante": {
+        "coordenador": 2,
+        "idDestino": 76741,
+        "idOrigem": 76740,
+        "resultado": "COMMIT",
+        "txId": "s4-20261204-171940-nuvem-fora",
+        "valor": "1.00"
+      },
+      "apiHttp": 200,
+      "contas": {
+        "76740": {
+          "id": 76740,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "89.00",
+          "reservado": "0.00",
+          "disponivel": "89.00",
+          "vetorAtual": [
+            19,
+            13,
+            31
+          ],
+          "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+        },
+        "76741": {
+          "id": 76741,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "111.00",
+          "reservado": "0.00",
+          "disponivel": "111.00",
+          "vetorAtual": [
+            19,
+            16,
+            33
+          ],
+          "versaoAgencia": "ffe55bd1-1d0a-4bc8-9491-cc994c20b206"
+        },
+        "76742": {
+          "id": 76742,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            19,
+            16,
+            39
+          ],
+          "versaoAgencia": "b78002b4-cb2c-4efb-a6bc-ff7b7c9bbc7c"
+        },
+        "76743": {
+          "id": 76743,
+          "nomeAluno": "Demonstração nuvem Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            19,
+            13,
+            31
+          ],
+          "versaoAgencia": "bb61ad32-ada0-47f4-bfb1-5792a3db527f"
+        }
+      }
+    }
+  }
+]

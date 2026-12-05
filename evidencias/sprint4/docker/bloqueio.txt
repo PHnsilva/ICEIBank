@@ -1,0 +1,24 @@
+Get-Date
+04/12/2026 17:12:39
+{
+  "conta": {
+    "id": 75087,
+    "nomeAluno": "Demonstração Docker Sprint 4",
+    "saldo": "80.00",
+    "reservado": "50.00",
+    "disponivel": "30.00",
+    "vetorAtual": [
+      188,
+      263,
+      263
+    ],
+    "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+  },
+  "saqueHttp": 422,
+  "saque": {
+    "detail": "Saldo disponível insuficiente para realizar o saque."
+  },
+  "novaLider": 1,
+  "coordenadoraOriginal": 2,
+  "observacao": "NAME                   IMAGE                   COMMAND                  SERVICE     CREATED          STATUS                        PORTS\niceibank-agencia-0-1   iceibank-agencia-0      \"python executar.py\"     agencia-0   41 seconds ago   Up 40 seconds (healthy)       127.0.0.1:4078->4000/tcp\niceibank-agencia-1-1   iceibank-agencia-1      \"python executar.py\"     agencia-1   9 minutes ago    Up About a minute (healthy)   127.0.0.1:4079->4001/tcp\niceibank-agencia-2-1   iceibank-agencia-2      \"python executar.py\"     agencia-2   7 seconds ago    Exited (1) 4 seconds ago      \niceibank-rabbitmq-1    rabbitmq:4-management   \"docker-entrypoint.s…\"   rabbitmq    9 minutes ago    Up 9 minutes (healthy)        127.0.0.1:15672->15672/tcp"
+}

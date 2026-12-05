@@ -1,0 +1,734 @@
+[
+  {
+    "nome": "compose-up",
+    "data": "2026-12-04 17:10:29",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "comando": "docker compose ps",
+      "saida": "NAME                   IMAGE                   COMMAND                  SERVICE     CREATED         STATUS                   PORTS\niceibank-agencia-0-1   iceibank-agencia-0      \"python executar.py\"     agencia-0   5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:4078->4000/tcp\niceibank-agencia-1-1   iceibank-agencia-1      \"python executar.py\"     agencia-1   7 minutes ago   Up 7 minutes (healthy)   127.0.0.1:4079->4001/tcp\niceibank-agencia-2-1   iceibank-agencia-2      \"python executar.py\"     agencia-2   5 minutes ago   Up 5 minutes (healthy)   127.0.0.1:4080->4002/tcp\niceibank-rabbitmq-1    rabbitmq:4-management   \"docker-entrypoint.s…\"   rabbitmq    7 minutes ago   Up 7 minutes (healthy)   127.0.0.1:15672->15672/tcp"
+    }
+  },
+  {
+    "nome": "2pc-commit",
+    "data": "2026-12-04 17:10:45",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "resposta": {
+        "idOrigem": 75087,
+        "idDestino": 75088,
+        "valor": "10.00",
+        "txId": "s4-20261204-171029-commit",
+        "coordenador": 2,
+        "resultado": "COMMIT",
+        "estado": "CONCLUIDA",
+        "status": "concluida",
+        "pendentesDeConfirmacao": [],
+        "motivos": [],
+        "mensagem": "Transferência concluída pelo 2PC.",
+        "saldoOrigem": "90.00",
+        "saldoDestino": "110.00"
+      },
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "90.00",
+          "reservado": "0.00",
+          "disponivel": "90.00",
+          "vetorAtual": [
+            119,
+            163,
+            174
+          ],
+          "versaoAgencia": "46c6ae81-68ad-40cd-af23-c362b8bf541a"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "110.00",
+          "reservado": "0.00",
+          "disponivel": "110.00",
+          "vetorAtual": [
+            119,
+            166,
+            176
+          ],
+          "versaoAgencia": "3b7a3473-7994-4f50-bd2c-df7b58789bbc"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            119,
+            166,
+            178
+          ],
+          "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            119,
+            163,
+            174
+          ],
+          "versaoAgencia": "46c6ae81-68ad-40cd-af23-c362b8bf541a"
+        }
+      }
+    }
+  },
+  {
+    "nome": "persistencia-volume",
+    "data": "2026-12-04 17:10:55",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "aposDockerComposeRestart": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "90.00",
+          "reservado": "0.00",
+          "disponivel": "90.00",
+          "vetorAtual": [
+            121,
+            169,
+            185
+          ],
+          "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "110.00",
+          "reservado": "0.00",
+          "disponivel": "110.00",
+          "vetorAtual": [
+            119,
+            171,
+            186
+          ],
+          "versaoAgencia": "3b7a3473-7994-4f50-bd2c-df7b58789bbc"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            119,
+            169,
+            186
+          ],
+          "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            121,
+            169,
+            185
+          ],
+          "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+        }
+      }
+    }
+  },
+  {
+    "nome": "token-interno-401",
+    "data": "2026-12-04 17:11:04",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "rota": "/2pc/transacoes",
+      "http": 401,
+      "resposta": {
+        "detail": "Token interno ausente ou inválido."
+      }
+    }
+  },
+  {
+    "nome": "2pc-abort",
+    "data": "2026-12-04 17:11:13",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "resposta": {
+        "idOrigem": 75087,
+        "idDestino": 75088,
+        "valor": "999.00",
+        "txId": "s4-20261204-171029-insuficiente",
+        "coordenador": 2,
+        "resultado": "ABORT",
+        "estado": "CONCLUIDA",
+        "status": "abortada",
+        "pendentesDeConfirmacao": [],
+        "motivos": [
+          "Saldo disponível insuficiente."
+        ],
+        "mensagem": "Transferência abortada.",
+        "saldoOrigem": "90.00",
+        "saldoDestino": "110.00",
+        "detail": "Saldo disponível insuficiente."
+      },
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "90.00",
+          "reservado": "0.00",
+          "disponivel": "90.00",
+          "vetorAtual": [
+            126,
+            174,
+            193
+          ],
+          "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "110.00",
+          "reservado": "0.00",
+          "disponivel": "110.00",
+          "vetorAtual": [
+            126,
+            177,
+            195
+          ],
+          "versaoAgencia": "3b7a3473-7994-4f50-bd2c-df7b58789bbc"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            126,
+            177,
+            197
+          ],
+          "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            126,
+            174,
+            193
+          ],
+          "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+        }
+      }
+    }
+  },
+  {
+    "nome": "participante-fora-do-ar",
+    "data": "2026-12-04 17:11:31",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "http": 422,
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "90.00",
+          "reservado": "0.00",
+          "disponivel": "90.00",
+          "vetorAtual": [
+            133,
+            177,
+            210
+          ],
+          "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "110.00",
+          "reservado": "0.00",
+          "disponivel": "110.00",
+          "vetorAtual": [
+            132,
+            180,
+            212
+          ],
+          "versaoAgencia": "57207631-f307-4e7d-860f-5868b63f8bea"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            132,
+            180,
+            214
+          ],
+          "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            133,
+            177,
+            210
+          ],
+          "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+        }
+      }
+    }
+  },
+  {
+    "nome": "falha-participante",
+    "data": "2026-12-04 17:11:46",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "http": 422,
+      "decisao": "ABORT",
+      "reiniciosAutomaticos": 1,
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "90.00",
+          "reservado": "0.00",
+          "disponivel": "90.00",
+          "vetorAtual": [
+            136,
+            194,
+            241
+          ],
+          "versaoAgencia": "839d036d-4c0b-4a18-acd4-ca4b09ba03b1"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "110.00",
+          "reservado": "0.00",
+          "disponivel": "110.00",
+          "vetorAtual": [
+            132,
+            196,
+            240
+          ],
+          "versaoAgencia": "57207631-f307-4e7d-860f-5868b63f8bea"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            136,
+            194,
+            243
+          ],
+          "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            136,
+            194,
+            241
+          ],
+          "versaoAgencia": "839d036d-4c0b-4a18-acd4-ca4b09ba03b1"
+        }
+      }
+    }
+  },
+  {
+    "nome": "falha-coordenador",
+    "data": "2026-12-04 17:12:02",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "http": 503,
+      "decisao": "ABORT",
+      "reiniciosAutomaticos": 1,
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "90.00",
+          "reservado": "0.00",
+          "disponivel": "90.00",
+          "vetorAtual": [
+            146,
+            199,
+            250
+          ],
+          "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "110.00",
+          "reservado": "0.00",
+          "disponivel": "110.00",
+          "vetorAtual": [
+            145,
+            210,
+            252
+          ],
+          "versaoAgencia": "57207631-f307-4e7d-860f-5868b63f8bea"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            145,
+            210,
+            254
+          ],
+          "versaoAgencia": "d277bf5e-dfa7-4bb6-914e-eee8a4024659"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            146,
+            199,
+            250
+          ],
+          "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+        }
+      }
+    }
+  },
+  {
+    "nome": "commit-apos-queda",
+    "data": "2026-12-04 17:12:18",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "http": 503,
+      "decisao": "COMMIT",
+      "reiniciosAutomaticos": 1,
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "80.00",
+          "reservado": "0.00",
+          "disponivel": "80.00",
+          "vetorAtual": [
+            167,
+            233,
+            261
+          ],
+          "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "120.00",
+          "reservado": "0.00",
+          "disponivel": "120.00",
+          "vetorAtual": [
+            166,
+            238,
+            263
+          ],
+          "versaoAgencia": "57207631-f307-4e7d-860f-5868b63f8bea"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            166,
+            238,
+            265
+          ],
+          "versaoAgencia": "f1ec6b3f-f9f2-4895-a27c-2560d0417209"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            167,
+            233,
+            261
+          ],
+          "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+        }
+      }
+    }
+  },
+  {
+    "nome": "bloqueio",
+    "data": "2026-12-04 17:12:37",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "conta": {
+        "id": 75087,
+        "nomeAluno": "Demonstração Docker Sprint 4",
+        "saldo": "80.00",
+        "reservado": "50.00",
+        "disponivel": "30.00",
+        "vetorAtual": [
+          188,
+          263,
+          263
+        ],
+        "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+      },
+      "saqueHttp": 422,
+      "saque": {
+        "detail": "Saldo disponível insuficiente para realizar o saque."
+      },
+      "novaLider": 1,
+      "coordenadoraOriginal": 2,
+      "observacao": "NAME                   IMAGE                   COMMAND                  SERVICE     CREATED          STATUS                        PORTS\niceibank-agencia-0-1   iceibank-agencia-0      \"python executar.py\"     agencia-0   41 seconds ago   Up 40 seconds (healthy)       127.0.0.1:4078->4000/tcp\niceibank-agencia-1-1   iceibank-agencia-1      \"python executar.py\"     agencia-1   9 minutes ago    Up About a minute (healthy)   127.0.0.1:4079->4001/tcp\niceibank-agencia-2-1   iceibank-agencia-2      \"python executar.py\"     agencia-2   7 seconds ago    Exited (1) 4 seconds ago      \niceibank-rabbitmq-1    rabbitmq:4-management   \"docker-entrypoint.s…\"   rabbitmq    9 minutes ago    Up 9 minutes (healthy)        127.0.0.1:15672->15672/tcp"
+    }
+  },
+  {
+    "nome": "transacoes-bloqueadas",
+    "data": "2026-12-04 17:12:46",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "comando": "node agencia/transacoes.js (filtro TX_ID)",
+      "saida": "\n=== Agência 0 ===\n[participante] s4-20261204-171029-cenario-5 DEBITO conta=75087 valor=50.00 estado=PREPARADO\n\n=== Agência 1 ===\n[participante] s4-20261204-171029-cenario-5 CREDITO conta=75088 valor=50.00 estado=PREPARADO\n\n=== Agência 2 ===\nAgência indisponível\n"
+    }
+  },
+  {
+    "nome": "bloqueio-resolvido",
+    "data": "2026-12-04 17:12:56",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "80.00",
+          "reservado": "0.00",
+          "disponivel": "80.00",
+          "vetorAtual": [
+            193,
+            267,
+            263
+          ],
+          "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "120.00",
+          "reservado": "0.00",
+          "disponivel": "120.00",
+          "vetorAtual": [
+            192,
+            272,
+            265
+          ],
+          "versaoAgencia": "57207631-f307-4e7d-860f-5868b63f8bea"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            192,
+            272,
+            267
+          ],
+          "versaoAgencia": "4d0842ca-7c5f-40b1-8f1f-f54c16c651de"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            193,
+            267,
+            263
+          ],
+          "versaoAgencia": "055cb7b1-5b4d-4646-b3a3-ecb601f43c5b"
+        }
+      }
+    }
+  },
+  {
+    "nome": "concorrencia",
+    "data": "2026-12-04 17:13:16",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "http": [
+        200,
+        422
+      ],
+      "contas": {
+        "75087": {
+          "id": 75087,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "10.00",
+          "reservado": "0.00",
+          "disponivel": "10.00",
+          "vetorAtual": [
+            217,
+            309,
+            316
+          ],
+          "versaoAgencia": "8770b892-dea9-4221-9efc-c5e948f67c52"
+        },
+        "75088": {
+          "id": 75088,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "190.00",
+          "reservado": "0.00",
+          "disponivel": "190.00",
+          "vetorAtual": [
+            217,
+            312,
+            318
+          ],
+          "versaoAgencia": "57207631-f307-4e7d-860f-5868b63f8bea"
+        },
+        "75089": {
+          "id": 75089,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            217,
+            312,
+            320
+          ],
+          "versaoAgencia": "967d555b-f550-4e71-ae1a-0a69a5208f82"
+        },
+        "75090": {
+          "id": 75090,
+          "nomeAluno": "Demonstração Docker Sprint 4",
+          "saldo": "100.00",
+          "reservado": "0.00",
+          "disponivel": "100.00",
+          "vetorAtual": [
+            217,
+            309,
+            316
+          ],
+          "versaoAgencia": "8770b892-dea9-4221-9efc-c5e948f67c52"
+        }
+      }
+    }
+  },
+  {
+    "nome": "transacoes-js",
+    "data": "2026-12-04 17:13:25",
+    "contasDoEnsaio": [
+      75087,
+      75088,
+      75089,
+      75090
+    ],
+    "dados": {
+      "comando": "node agencia/transacoes.js",
+      "saida": "\n=== Agência 0 ===\n[participante] s4-20261204-171029-cenario-5 DEBITO conta=75087 valor=50.00 estado=ABORTADO\n\n=== Agência 1 ===\n[participante] s4-20261204-171029-cenario-5 CREDITO conta=75088 valor=50.00 estado=ABORTADO\n\n=== Agência 2 ===\n[coordenador] s4-20261204-171029-cenario-5 estado=CONCLUIDA decisao=ABORT\n"
+    }
+  }
+]

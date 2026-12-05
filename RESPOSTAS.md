@@ -435,8 +435,8 @@ decisões e estar preparado para explicar a eleição e a fila offline.
 2. Sem volume, recriar um container perderia contas, reservas e promessas.
    Um participante que esquecesse SIM poderia liberar dinheiro já prometido
    ou rejeitar uma decisão válida. O Compose monta um volume por agência.
-   A persistência foi observada após reinício de processos. A execução de
-   volumes Docker aguarda o ambiente compatível.
+   docker compose restart agencia-0 preservou conta e saldo no volume.
+   Os cenários 2 a 4 confirmaram reinício automático, com RestartCount=1.
 3. O vetor reinicia como previsto pelo roteiro. Se o log antigo chegou a
    [20,4,7], o primeiro evento da nova instância pode ser [1,0,0], embora
    seja posterior em tempo real. É possível persistir o vetor junto do estado
@@ -485,11 +485,11 @@ decisões e estar preparado para explicar a eleição e a fila offline.
 
 ### Parte D · Registro dos cenários observados
 
-Os ensaios abaixo usaram três processos Python reais, RabbitMQ local e arquivos
-persistidos entre reinícios. O script de testes reiniciou os processos
-explicitamente. A supervisão automática do Docker e os volumes ainda precisam
-ser validados após habilitar a virtualização. Os registros completos ficam em
-evidencias/sprint4/nativo/cenarios.json e nas capturas da mesma pasta.
+Os ensaios abaixo foram executados com três agências Python em containers,
+RabbitMQ em Docker, volumes e restart: on-failure. O script
+verificar_docker_sprint4.py registrou os reinícios automáticos. Os dados
+estão em evidencias/sprint4/docker/cenarios.json, com logs vetoriais da mesma
+execução. As capturas da raiz incluem Get-Date em um console PowerShell real.
 
 A soma inicial foi R$ 400,00 em quatro contas. Antes dos cenários foi realizada
 uma transferência de R$ 10,00, deixando origem com R$ 90,00 e destino com
@@ -523,7 +523,7 @@ crédito durante a conclusão. Essa limitação foi registrada explicitamente.
    reserva e evitando decidir sem conhecer o resultado durável.
 3. Um erro de comunicação deixa a conclusão incerta. A API inclui txId e a
    coordenadora conhecida na resposta 503. O cliente pode consultar
-   GET /transferencias/{txId} ou, quando disponível, a API de comprovantes.
+   GET /transferencias/{txId} ou a API de comprovantes, validada pela segunda Lambda.
    A interface orienta consultar antes de repetir. Repetir o mesmo txId na
    mesma coordenadora preserva o resultado e rejeita alteração do pedido.
 4. A líder nova coordena pedidos novos. As participações antigas guardam o
@@ -549,7 +549,8 @@ crédito durante a conclusão. Essa limitação foi registrada explicitamente.
 1. gerar-comprovante usa IfNoneMatch no S3 e attribute_not_exists no DynamoDB.
    Em duplicatas confere o hash do comprovante. Uma queda após publicar SNS e
    antes de marcar a outbox pode entregar novamente a mesma transação.
-   Os testes de contrato simulam a repetição e conferem essas chamadas.
+   Além dos testes de contrato, o runtime real da Lambda no LocalStack
+   recebeu uma duplicata e preservou ETag, data de alteração e índice.
 2. batchItemFailures identifica somente as mensagens que falharam.
    ReportBatchItemFailures está habilitado no mapeamento SQS. Lançar uma
    exceção para todo o lote poderia repetir mensagens já processadas.
@@ -564,19 +565,34 @@ crédito durante a conclusão. Essa limitação foi registrada explicitamente.
    O 2PC depende de promessas e resolução de dúvida por tempo indeterminado,
    incompatíveis com confiar apenas na memória de uma invocação Lambda.
 5. IAM, latência, limites, concorrência e cobrança reais podem divergir do
-   emulador. Os handlers foram testados com contratos boto3 e as ferramentas
-   locais foram preparadas. O fluxo integrado SNS/SQS/Lambda/S3/DynamoDB e
-   API Gateway permanece pendente de execução no LocalStack.
+   emulador. O fluxo completo foi executado no LocalStack Hobby: decisão
+   publicada no SNS, entrega SQS, Lambda e gravações S3/DynamoDB. A segunda
+   Lambda retornou 200 para o comprovante e 404 para txId ausente. Também foi
+   conferida falha parcial com batchItemFailures no runtime real.
 
 ### Funcionalidade adicional e transparência
 
 A funcionalidade adicional é a outbox durável descrita acima. O teste
 test_outbox_reenvia_apos_falha_e_reinicio verifica falha, retorno e publicação
-única após confirmação. A gravação nativa mostra uma transferência concluindo
-com o endpoint da nuvem inacessível. A confirmação de comprovantes no
-LocalStack dependerá do ambiente com Docker e token Hobby.
+única após confirmação. No ensaio integrado, o LocalStack foi realmente parado;
+a transferência concluiu com COMMIT e publicadoNuvem=false. Após o retorno e
+a preparação dos recursos do emulador, a outbox publicou sozinha e o comprovante
+foi consultado pela API. A evidência adicional é outbox-recuperada.png.
+
+A retomada do emulador Hobby também foi exercitada. Como o emulador pode
+perder sua projeção ao reiniciar, preparar_nuvem_sprint4 reconstrói comprovantes
+a partir das decisões duráveis, sem repetir movimentações. Na conferência final
+havia 40 decisões concluídas e 40 comprovantes, sem reservas nem publicações
+pendentes. A segunda preparação reenviou zero eventos.
+
+A regressão em Docker confirmou o fluxo web e Flutter Web, erro 422 visível,
+failover no painel, sincronização offline e conflito 409 com saldo real de
+R$ 64,00. O consumidor RabbitMQ recebeu duas mensagens com o mesmo identificador
+e aplicou um único crédito. JWT ausente, inválido e expirado retornou 401.
 
 Codex (OpenAI) apoiou implementação, revisão, testes, documentação e gravação.
 O autor deve revisar e compreender o protocolo antes da apresentação.
-As cenas nativas são identificadas no vídeo. Os prints de Docker e
-LocalStack serão produzidos somente após executar esses serviços.
+O vídeo final mostra Docker, LocalStack e os clientes reais. O Flutter usa
+Flutter Web em viewport de celular. Os treze prints exigidos estão na raiz
+de evidencias/sprint4/. Os ensaios nativos anteriores foram preservados como
+histórico, separados da validação integrada.

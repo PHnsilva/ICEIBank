@@ -1,0 +1,12 @@
+{
+  "data": "2026-12-04",
+  "python": 117,
+  "flutterTestes": 5,
+  "flutterAnalyze": "sem problemas",
+  "dockerCenarios": 5,
+  "nuvem": "SNS/SQS/Lambda/S3/DynamoDB/API Gateway executados",
+  "clientes": "web e Flutter Web: fluxo, 422, failover, offline, sincronizacao e 409",
+  "rabbitmq": "duas entregas, um credito",
+  "video": "8min23s, 1920x1080, 15fps, 0.5x, sem audio",
+  "printsObrigatorios": 13
+}

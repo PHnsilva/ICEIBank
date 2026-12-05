@@ -1,0 +1,6 @@
+Get-Date
+04/12/2026 17:13:26
+{
+  "comando": "node agencia/transacoes.js",
+  "saida": "\n=== Agência 0 ===\n[participante] s4-20261204-171029-cenario-5 DEBITO conta=75087 valor=50.00 estado=ABORTADO\n\n=== Agência 1 ===\n[participante] s4-20261204-171029-cenario-5 CREDITO conta=75088 valor=50.00 estado=ABORTADO\n\n=== Agência 2 ===\n[coordenador] s4-20261204-171029-cenario-5 estado=CONCLUIDA decisao=ABORT\n"
+}

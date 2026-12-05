@@ -1,63 +1,75 @@
 # Evidências do Sprint 4
 
-A execução registrada usa **três processos Python reais**, RabbitMQ local e
-arquivos duráveis entre reinícios. O script de teste reinicia os processos
-explicitamente. Os resultados estão em [nativo/cenarios.json](nativo/cenarios.json).
-Os logs vetoriais da execução também estão em nativo/eventos-agencia-*.jsonl.
-A gravação mostra as consultas e os estados obtidos nesta execução, com código
-ao lado e legendas. As telas são identificadas como validação nativa.
+Validação integrada realizada em **04/12/2026**, com Docker Desktop/WSL 2,
+três agências Python, RabbitMQ e LocalStack Hobby. As capturas da raiz são
+imagens reais do console PowerShell do ensaio, com Get-Date visível. As
+consultas e os logs vêm das instâncias executadas; nenhuma imagem representa
+um serviço simulado por um dublê de teste.
 
-[Vídeo de demonstração em 0,5×](../../videos/ICEIBank-sprint-4-nativo-0.5x.mp4)
+O roteiro anuncia 12 prints, mas enumera **13**. Todos estão disponíveis:
 
-## Situação dos prints solicitados
-
-O enunciado anuncia 12 capturas e enumera 13. A tabela abaixo acompanha as 13.
-
-| Evidência | Resultado disponível |
+| Evidência | Verificação |
 | --- | --- |
-| compose-up.png | Pendente de Docker disponível. |
-| persistencia-volume.png | Pendente de volumes Docker. O [reinício de processo](nativo/persistencia-processo.png) preservou saldo e conta. |
-| token-interno-401.png | [Rota sem token recebe 401](nativo/token-interno-401.png), ensaio nativo. |
-| 2pc-commit.png | [Decisão COMMIT e confirmações](nativo/2pc-commit.png), ensaio nativo. |
-| 2pc-abort.png | [ABORT por saldo insuficiente](nativo/2pc-abort.png), ensaio nativo. |
-| falha-participante.png | [Participante cai após gravar SIM](nativo/falha-participante.png), ensaio nativo. |
-| falha-coordenador.png | [Aborto presumido após reinício](nativo/falha-coordenador.png), ensaio nativo. |
-| bloqueio.png | [Reserva de R$ 50,00 e saque recusado](nativo/bloqueio.png), ensaio nativo. |
-| transacoes-js.png | [Estado consultado pelo script](nativo/transacoes-js.png), ensaio nativo. |
-| localstack-saude.png | Pendente de Docker e token LocalStack Hobby. |
-| comprovante-s3-dynamo.png | Pendente de execução integrada no LocalStack. Os contratos boto3 foram testados com Stubber. |
-| api-comprovante.png | Pendente de execução integrada da segunda Lambda pelo API Gateway. |
-| nuvem-fora-do-ar.png | [Transferência com endpoint local de nuvem inacessível](nativo/nuvem-fora-do-ar.png). O ensaio com LocalStack efetivamente parado permanece pendente. |
+| [compose-up.png](compose-up.png) | Três agências e RabbitMQ saudáveis no Compose. |
+| [persistencia-volume.png](persistencia-volume.png) | docker compose restart manteve conta e saldo no volume. |
+| [token-interno-401.png](token-interno-401.png) | Rota interna sem token: 401. Consulta Bully continua pública. |
+| [2pc-commit.png](2pc-commit.png) | Votos SIM, COMMIT durável e aplicação nas duas agências. |
+| [2pc-abort.png](2pc-abort.png) | Saldo insuficiente: ABORT, sem alteração residual. |
+| [falha-participante.png](falha-participante.png) | Queda após voto e reinício automático com liberação da reserva. |
+| [falha-coordenador.png](falha-coordenador.png) | Queda antes da decisão e aborto presumido na recuperação. |
+| [bloqueio.png](bloqueio.png) | Reserva R$ 50,00, disponível R$ 30,00 e saque recusado com 422. |
+| [transacoes-js.png](transacoes-js.png) | Script consultando as três agências após resolução. |
+| [localstack-saude.png](localstack-saude.png) | SNS, SQS, Lambda, S3, DynamoDB e API Gateway disponíveis. |
+| [comprovante-s3-dynamo.png](comprovante-s3-dynamo.png) | Comprovante produzido pela Lambda a partir do evento da transferência. |
+| [api-comprovante.png](api-comprovante.png) | Segunda Lambda pela API: 200 para existente e 404 para ausente. |
+| [nuvem-fora-do-ar.png](nuvem-fora-do-ar.png) | LocalStack realmente parado; transferência COMMIT e outbox pendente. |
 
-Também foram capturados o [participante fora do ar](nativo/participante-fora-do-ar.png)
-e o [COMMIT concluído após queda](nativo/commit-apos-queda.png).
-A pasta regressao contém novas capturas da continuidade do frontend e do JWT.
+## Verificações adicionais
 
-## Validação realizada
+- [Transações durante o bloqueio](transacoes-bloqueadas.png): participantes
+  PREPARADOS, coordenadora fora do ar e nova líder eleita.
+- [Bloqueio resolvido](bloqueio-resolvido.png): a coordenadora original retorna
+  e libera as reservas por ABORT.
+- [COMMIT após queda](commit-apos-queda.png): cliente recebe 503, mas a decisão
+  persistida completa a transferência após reinício.
+- [Concorrência](concorrencia.png): dois débitos de R$ 60,00 disputam o saldo;
+  somente um conclui.
+- [Idempotência e falha parcial](idempotencia-comprovante.png): a Lambda real
+  preserva S3/DynamoDB na duplicata e devolve apenas o item inválido.
+- [Outbox recuperada](outbox-recuperada.png): a publicação pendente gera um
+  comprovante consultável após o retorno e a preparação da nuvem.
+- [Clientes](clientes-docker/): frontend web e Flutter Web em viewport de
+  celular, usando os containers reais.
 
-A suíte Python e os testes ponta a ponta passaram: **128 testes**. A análise
-Flutter não apontou problemas e seus **5 testes** passaram em uma cópia de
-trabalho fora da sincronização do OneDrive. Após os ajustes finais de persistência e vínculo à coordenadora original,
-os 45 testes de contas, histórico, transferências e outbox foram repetidos e passaram.
-Esse conjunto inclui um teste adicional de decisão após troca de liderança.
-Os ensaios nativos foram repetidos após esses ajustes. Os registros estão em
-[revalidacao/cenarios.json](revalidacao/cenarios.json) e nos logs da mesma pasta.
-Os testes serverless usam contratos boto3; não substituem a execução no LocalStack.
+As contas de cada ensaio são próprias e identificadas nos JSON. Nos cinco
+cenários de falha, a soma das quatro contas foi **R$ 400,00**. Depois da
+estabilização todas as reservas eram zero. No cenário 5 o bloqueio foi
+preservado de propósito até a coordenadora original retornar.
 
-## Limites e retomada
+A verificação final de todas as agências encontrou 40 coordenações concluídas,
+zero reservas, zero publicações pendentes e 40 comprovantes no S3.
+Os detalhes estão em [estado-final.json](estado-final.json). A reconstrução
+idempotente conferiu as 40 decisões e não precisou reenviar eventos na segunda
+execução. Os testes JWT e RabbitMQ estão em mensageria-docker/.
 
-A placa ASUS PRIME H510M-A está com a virtualização de hardware desativada.
-Os recursos Windows WSL e Plataforma de Máquina Virtual foram habilitados
-com aprovação de administrador e aguardam reinicialização. A ativação no firmware
-exige entrar na BIOS. Depois disso, verificar VT,
-instalar/configurar Docker Desktop com backend Linux e configurar o token
-LocalStack Hobby no .env local.
+## Registros e reprodução
 
-Os arquivos Docker Compose, inicialização e handlers serverless foram
-preparados e receberam verificações estáticas e testes de contrato. As etapas
-integradas pendentes acima permanecem abertas. O vídeo atual mostra somente
-os componentes que foram executados.
+- [Docker: resultados](docker/cenarios.json) e logs eventos-agencia-*.jsonl.
+- [LocalStack: resultados](nuvem/cenarios.json) e logs da mesma pasta.
+- [Guia e comandos](../../docs/Sprint4.md).
+- [Vídeo completo](../../videos/ICEIBank-sprint-4-0.5x.mp4), com código e legendas,
+  no formato das sprints anteriores.
 
-Os cinco cenários preservaram a soma de R$ 400,00 e liberaram as reservas ao
-final da estabilização. Durante o bloqueio, a reserva ficou presa até a
-coordenadora original voltar, conforme esperado para 2PC.
+Os diretórios nativo/, revalidacao/ e regressao/ preservam os ensaios anteriores.
+Eles não substituem a validação Docker/LocalStack desta entrega.
+
+## Limites didáticos
+
+O bloqueio do 2PC, o reinício do relógio vetorial e a recuperação pela
+coordenadora original são comportamentos previstos no roteiro. Não são
+pendências de implementação. Leituras feitas separadamente em duas agências
+durante a entrega não constituem uma fotografia distribuída atômica.
+
+O Flutter foi exercitado como Flutter Web em tela de celular. A gravação não
+representa um emulador Android. Os testes serverless de contrato continuam
+presentes, complementados pela execução integrada no LocalStack.

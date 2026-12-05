@@ -1,0 +1,15 @@
+Get-Date
+04/12/2026 17:20:26
+{
+  "url": "http://127.0.0.1:4566/_aws/execute-api/qrbp8ipryl/local/comprovantes/s4-20261204-171940-nuvem-commit",
+  "http": 200,
+  "comprovante": {
+    "coordenador": 2,
+    "idDestino": 76741,
+    "idOrigem": 76740,
+    "resultado": "COMMIT",
+    "txId": "s4-20261204-171940-nuvem-commit",
+    "valor": "10.00"
+  },
+  "naoEncontradoHttp": 404
+}

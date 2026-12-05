@@ -1,0 +1,59 @@
+Get-Date
+04/12/2026 17:11:33
+{
+  "http": 422,
+  "contas": {
+    "75087": {
+      "id": 75087,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "90.00",
+      "reservado": "0.00",
+      "disponivel": "90.00",
+      "vetorAtual": [
+        133,
+        177,
+        210
+      ],
+      "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+    },
+    "75088": {
+      "id": 75088,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "110.00",
+      "reservado": "0.00",
+      "disponivel": "110.00",
+      "vetorAtual": [
+        132,
+        180,
+        212
+      ],
+      "versaoAgencia": "57207631-f307-4e7d-860f-5868b63f8bea"
+    },
+    "75089": {
+      "id": 75089,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        132,
+        180,
+        214
+      ],
+      "versaoAgencia": "8b349c96-15a4-4c25-811d-def54276c331"
+    },
+    "75090": {
+      "id": 75090,
+      "nomeAluno": "Demonstração Docker Sprint 4",
+      "saldo": "100.00",
+      "reservado": "0.00",
+      "disponivel": "100.00",
+      "vetorAtual": [
+        133,
+        177,
+        210
+      ],
+      "versaoAgencia": "24977044-e246-48fb-b4a1-a4989ff01000"
+    }
+  }
+}
