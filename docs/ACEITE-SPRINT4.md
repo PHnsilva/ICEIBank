@@ -25,8 +25,7 @@ e acrescenta 2PC, containers, nuvem local e evidências reproduzíveis.
 | Histórico e transparência | Commits incrementais e declaração de IA | Autoria configurada para Pedro Henrique Silva Vargas. |
 | Vídeo | videos/ICEIBank-sprint-4-0.5x.mp4 | Navegação, inspeção, código e legendas em 0,5×, sem áudio. |
 
-O PR #7 foi integrado à main. A revisão posterior dos critérios está na
-issue #8 e na branch audit/sprint4-criterios, com resultados em
-[AUDITORIA-SPRINT4.md](AUDITORIA-SPRINT4.md). Os limites deliberados do exercício estão
+A branch de trabalho é sprint4/desenvolvimento. A revisão segue pelo PR,
+sem envio direto para main. Os limites deliberados do exercício estão
 documentados no guia; não se pretende transformar o protocolo didático em
 um banco de produção.

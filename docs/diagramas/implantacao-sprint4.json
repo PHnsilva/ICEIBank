@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "ICEIBank - Sprint 4",
-  "environment": "Main: implementado e validado localmente; sem AWS real",
+  "environment": "Implementado e validado localmente; PR para main",
   "nodes": [
     {
       "id": "host",

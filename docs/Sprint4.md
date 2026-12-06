@@ -6,7 +6,7 @@ três agências e RabbitMQ em containers, com volumes independentes.
 
 ![Implantacao implementada](diagramas/implantacao-sprint4.png)
 
-Diagrama atualizado pela ferramenta local Nodiagranm 0.2.0; o JSON editavel esta
+Diagrama gerado pela ferramenta local diagramas 0.1.0; o JSON editavel esta
 na mesma pasta. Representa a implantacao local validada, sem AWS real.
 
 ## Preparação e execução no Windows
