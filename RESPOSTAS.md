@@ -506,6 +506,11 @@ R$ 110,00. A soma e as reservas são verificadas depois da estabilização.
 Os logs incluem 2PC_VOTO_SIM, 2PC_DECISAO_ABORT, 2PC_RESOLVIDA_POR_CONSULTA,
 2PC_ABORTO_PRESUMIDO, 2PC_CONCLUIDA e
 2PC_BLOQUEADA_AGUARDANDO_COORDENADOR, conforme o cenário.
+Na revisão de 06/12/2026, os cinco cenários foram repetidos com SNS ativo.
+Os [trechos reais por cenário](evidencias/sprint4/auditoria-20261206/falhas.md)
+incluem txId, agência, horário e vetor; os resultados e comprovantes estão
+na mesma pasta. Todos preservaram a soma de R$ 400,00 após estabilização,
+com reservas liberadas após o retorno da coordenadora original.
 Um ensaio adicional derrubou o participante antes de aplicar uma decisão
 COMMIT e verificou sua recuperação por reentrega.
 

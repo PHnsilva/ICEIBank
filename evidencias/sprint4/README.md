@@ -1,5 +1,11 @@
 # Evidências do Sprint 4
 
+A revisão de **06/12/2026** está em [auditoria-20261206/](auditoria-20261206/),
+com 120 testes Python em cada ambiente (Windows e Compose), cinco testes
+Flutter, novos ensaios Docker/nuvem/RabbitMQ e trechos de log por cenário.
+Veja a [matriz dos 20 pontos possíveis](../../docs/AUDITORIA-SPRINT4.md).
+Os registros de 04/12 abaixo foram preservados como evidência histórica.
+
 Validação integrada realizada em **04/12/2026**, com Docker Desktop/WSL 2,
 três agências Python, RabbitMQ e LocalStack Hobby. As capturas da raiz são
 imagens reais do console PowerShell do ensaio, com Get-Date visível. As
