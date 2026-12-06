@@ -3,33 +3,34 @@
 import pytest
 
 from agencia.app.config import (
-    NUMERO_AGENCIAS,
-    OFFSET,
-    PORTA_BASE,
-    PORTAS_AGENCIAS,
-    URLS_AGENCIAS,
     agencia_responsavel,
-    porta_da_agencia,
-    url_da_agencia,
     validar_agencia_id,
 )
 
 
-def test_offset_numero_de_agencias_e_porta_base() -> None:
-    assert OFFSET == 78
-    assert NUMERO_AGENCIAS == 3
-    assert PORTA_BASE == 4078
-
-
-def test_portas_e_urls_das_agencias() -> None:
-    assert PORTAS_AGENCIAS == (4078, 4079, 4080)
-    assert URLS_AGENCIAS == (
-        "http://localhost:4078",
-        "http://localhost:4079",
-        "http://localhost:4080",
-    )
-    assert porta_da_agencia(2) == 4080
-    assert url_da_agencia(1) == "http://localhost:4079"
+@pytest.mark.parametrize("base,publica,hosts", [
+    (None, None, None),
+    ("4000", "4078", "agencia-0,agencia-1,agencia-2"),
+])
+def test_configuracao_nativa_e_docker(monkeypatch, base, publica, hosts):
+    from importlib.util import spec_from_file_location, module_from_spec
+    from pathlib import Path
+    for chave, valor in (("PORTA_BASE", base), ("PORTA_PUBLICA_BASE", publica),
+                         ("AGENCIAS_HOSTS", hosts)):
+        if valor is None:
+            monkeypatch.delenv(chave, raising=False)
+        else:
+            monkeypatch.setenv(chave, valor)
+    spec = spec_from_file_location("config_isolada", Path(__file__).parents[1] / "app/config.py")
+    config = module_from_spec(spec)
+    spec.loader.exec_module(config)
+    assert config.OFFSET == 78 and config.NUMERO_AGENCIAS == 3
+    assert config.PORTA_BASE == (4000 if base else 4078)
+    assert config.PORTAS_AGENCIAS == ((4000, 4001, 4002) if base else (4078, 4079, 4080))
+    assert config.URLS_AGENCIAS == tuple(f"http://localhost:{4078+i}" for i in range(3))
+    assert config.porta_da_agencia(2) == (4002 if base else 4080)
+    assert config.url_da_agencia(1) == "http://localhost:4079"
+    assert config.url_interna(2) == ("http://agencia-2:4002" if base else "http://127.0.0.1:4080")
 
 
 @pytest.mark.parametrize(
